@@ -8,7 +8,10 @@
 import SwiftUI
 
 struct WelcomeScreen: View {
-    @State private var isChecked = false
+    @State private var isCheckedOption1 = false
+    @State private var isCheckedOption2 = false
+    @State private var isCheckedOption3 = false
+    @State private var isCheckedTermsConditions = false
     @State private var inputText = ""
     
     var body: some View {
@@ -72,20 +75,21 @@ struct WelcomeScreen: View {
                     
                     HStack {
                         Button(action: {
-                            isChecked.toggle()
+                            isCheckedOption1.toggle()
                         }) {
-                            Image(systemName: isChecked ? "checkmark.square.fill" : "square")
-                                .foregroundColor(isChecked ? .green : .gray)
+                            Image(systemName: isCheckedOption1 ? "checkmark.square.fill" : "square")
+                                .foregroundColor(isCheckedOption1 ? .green : .gray)
                         }
                         Text("Option 1")
                     }
                     .padding()
                     HStack {
                         Button(action: {
-                            isChecked.toggle()
+                            isCheckedOption2.toggle()
                         }) {
-                            Image(systemName: isChecked ? "checkmark.square.fill" : "square")
-                                .foregroundColor(isChecked ? .green : .gray)
+                            Image(systemName: isCheckedOption2 ? "checkmark.square.fill" : "square")
+                                .foregroundColor(isCheckedOption2 ? .green : .gray)
+                                
                         }
                         Text("Option 2")
                     }
@@ -93,10 +97,10 @@ struct WelcomeScreen: View {
                     
                     HStack {
                         Button(action: {
-                            isChecked.toggle()
+                            isCheckedOption3.toggle()
                         }) {
-                            Image(systemName: isChecked ? "checkmark.square.fill" : "square")
-                                .foregroundColor(isChecked ? .green : .gray)
+                            Image(systemName: isCheckedOption3 ? "checkmark.square.fill" : "square")
+                                .foregroundColor(isCheckedOption3 ? .green : .gray)
                         }
                         
                         Text("Option 3")
@@ -111,10 +115,10 @@ struct WelcomeScreen: View {
                     
                     HStack {
                         Button(action: {
-                            isChecked.toggle()
+                            isCheckedTermsConditions.toggle()
                         }) {
-                            Image(systemName: isChecked ? "checkmark.square.fill" : "square")
-                                .foregroundColor(isChecked ? .green : .gray)
+                            Image(systemName: isCheckedTermsConditions ? "checkmark.square.fill" : "square")
+                                .foregroundColor(isCheckedTermsConditions ? .green : .gray)
                         }
                         
                         Text("I agree to the terms and conditions").frame(maxWidth: .infinity, alignment: .leading)
@@ -136,6 +140,7 @@ struct WelcomeScreen: View {
                                 .foregroundColor(.white)
                                 .cornerRadius(10)
                         }
+                        .disabled(!isCheckedTermsConditions)
                         .padding(.horizontal)
                     }
                     
