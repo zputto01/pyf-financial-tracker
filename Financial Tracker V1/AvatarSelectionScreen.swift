@@ -37,6 +37,8 @@ struct AvatarSelectionScreen: View {
                         }
                         .padding(.horizontal)
                         Text("Pick your Avatar")
+                            .bold()
+        
                         Text("Setup Progress: 2/3")
                     }
                 }

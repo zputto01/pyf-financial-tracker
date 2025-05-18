@@ -13,7 +13,9 @@ struct Financial_Tracker_V1App: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            AvatarSelectionScreen()
+                .environment(\.managedObjectContext, persistenceController.container.viewContext)
+            WelcomeScreen()
                 .environment(\.managedObjectContext, persistenceController.container.viewContext)
         }
     }
