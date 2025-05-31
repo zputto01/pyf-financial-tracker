@@ -19,13 +19,13 @@ class ExpenseViewModel: ObservableObject {
         newExpense.expenseID = UUID()
         newExpense.amount = amount
         newExpense.category = category
-        newExpense.note = note
+        newExpense.notes = note
         newExpense.date = Date()
         
         do {
             try context.save()
         } catch {
-            print("Failed to save expense")
+            print("Failed to save expenses")
             
         }
         
