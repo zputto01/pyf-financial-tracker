@@ -12,6 +12,9 @@ struct AddExpenseView: View {
     @StateObject private var viewModel = ExpenseViewModel()
     
     @State private var navigateToList = false
+    @State private var showValidationAlert = false
+    @State private var validationMessage = ""
+
     
     
     let categories = ["Test1", "Test2", "Test3"]
@@ -129,8 +132,14 @@ struct AddExpenseView: View {
                             
                             // Save Button
                             Button(action: {
-                                viewModel.saveExpense(context: viewContext)
-                                navigateToList = true
+                                //Checks if passes validation
+                                if viewModel.isValid() {
+                                        viewModel.saveExpense(context: viewContext)
+                                        navigateToList = true
+                                    } else {
+                                        validationMessage = viewModel.getValidationMessage()
+                                        showValidationAlert = true
+                                    }
                             }) {
                                 Text("Submit Expense")
                                     .font(.headline)
@@ -140,12 +149,19 @@ struct AddExpenseView: View {
                                     .foregroundColor(.white)
                                     .cornerRadius(10)
                             }
+                        
                             .background(
                                 NavigationLink(destination: ExpenseListView(), isActive: $navigateToList) {
                                     EmptyView()
                                 }
                             )
-
+                            //Adds alert for validation if it expenses does not pass
+                            .alert("Invalid Input", isPresented: $showValidationAlert) {
+                                Button("OK", role: .cancel) { }
+                            } message: {
+                                Text(validationMessage)
+                            }
+                            
                             .padding(.horizontal)
                             
                             Spacer()
@@ -157,6 +173,7 @@ struct AddExpenseView: View {
             
             
         }
+        
         .navigationTitle(Text("Log New Expense"))
         //Didnt add Trailing as this will be the button to save expense.
         .navigationBarItems(leading:
