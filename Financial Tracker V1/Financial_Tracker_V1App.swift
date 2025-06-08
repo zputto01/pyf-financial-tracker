@@ -13,10 +13,18 @@ struct Financial_Tracker_V1App: App {
 
     var body: some Scene {
         WindowGroup {
-            AvatarSelectionScreen()
-                .environment(\.managedObjectContext, persistenceController.container.viewContext)
-            WelcomeScreen()
-                .environment(\.managedObjectContext, persistenceController.container.viewContext)
+            //Make sure all view are part of navigation rather than putting them in to individual view
+            NavigationView {
+                AvatarView()
+                    .environment(\.managedObjectContext, persistenceController.container.viewContext)
+                WelcomeScreenView()
+                    .environment(\.managedObjectContext, persistenceController.container.viewContext)
+                AddExpenseView()
+                ExpenseListView()
+                BudgetSetup()
+                
+            }
+            
         }
     }
 }

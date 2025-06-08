@@ -1,0 +1,153 @@
+//
+//  ExpenseListView.swift
+//  Financial Tracker V1
+//
+//  Created by Zackary Puttock on 06/06/2025.
+//
+
+import SwiftUI
+import CoreData
+
+struct ExpenseListView: View {
+    @Environment(\.managedObjectContext) private var viewContext
+
+    @FetchRequest(
+        sortDescriptors: [NSSortDescriptor(keyPath: \Expense.date, ascending: false)],
+        animation: .default
+    )
+    private var expenses: FetchedResults<Expense>
+
+    @State private var selectedCategory: String = "All"
+    @State private var selectedDateFilter: String = "All"
+    @State private var customStartDate: Date = Calendar.current.date(byAdding: .month, value: -1, to: Date()) ?? Date()
+    @State private var customEndDate: Date = Date()
+
+    let allCategories = ["Test1", "Test2", "Test3"]
+    let dateFilters = ["All", "Today", "This Week", "This Month", "Custom"]
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                Color.purple
+                    .ignoresSafeArea()
+
+                VStack {
+                    // Filters
+                    VStack(spacing: 10) {
+                        Text("Category")
+                            .bold()
+                            .foregroundColor(.white)
+                        Picker("Category", selection: $selectedCategory) {
+                            ForEach(allCategories, id: \.self) { category in
+                                Text(category)
+                                    
+                            }
+                        }
+                        .pickerStyle(MenuPickerStyle())
+                        .padding()
+                        .background(Color.white)
+                        .cornerRadius(8)
+                        .shadow(radius: 2)
+
+                        Picker("Date Filter", selection: $selectedDateFilter) {
+                            ForEach(dateFilters, id: \.self) { filter in
+                                Text(filter)
+                            }
+                        }
+                        .pickerStyle(SegmentedPickerStyle())
+                        .padding()
+
+                        if selectedDateFilter == "Custom" {
+                            DatePicker("Start Date", selection: $customStartDate, displayedComponents: .date)
+                                .padding(.horizontal)
+                            DatePicker("End Date", selection: $customEndDate, displayedComponents: .date)
+                                .padding(.horizontal)
+                        }
+                    }
+
+                    // Expense List
+                    ScrollView {
+                        VStack(spacing: 16) {
+                            ForEach(filteredExpenses()) { expense in
+                                VStack(alignment: .leading, spacing: 6) {
+                                    HStack {
+                                        Text(expense.category ?? "Unknown")
+                                            .font(.headline)
+                                        Spacer()
+                                        Text("£\(expense.amount, specifier: "%.2f")")
+                                            .bold()
+                                    }
+                                    
+                                    if let description = expense.expensedescription, !description.isEmpty {
+                                            Text(description)
+                                                .font(.subheadline)
+                                                .foregroundColor(.primary)
+                                        }
+
+                                    HStack {
+                                        Text(expense.date ?? Date(), style: .date)
+                                            .font(.subheadline)
+                                            .foregroundColor(.gray)
+                                        if let notes = expense.notes, !notes.isEmpty {
+                                            Spacer()
+                                            Text(notes)
+                                                .font(.subheadline)
+                                                .italic()
+                                                .foregroundColor(.gray)
+                                        }
+                                    }
+                                }
+                                .padding()
+                                .background(Color.white)
+                                .cornerRadius(12)
+                                .shadow(radius: 3)
+                                .padding(.horizontal)
+                            }
+                        }
+                        .padding(.top)
+                    }
+                }
+            }
+            .navigationTitle("My Expenses")
+        }
+    }
+
+
+    func filteredExpenses() -> [Expense] {
+        expenses.filter { expense in
+            var matchesCategory = true
+            var matchesDate = true
+
+            // Category filtering
+            if selectedCategory != "All" {
+                matchesCategory = expense.category == selectedCategory
+            }
+
+            // Date filtering
+            let calendar = Calendar.current
+            if let date = expense.date {
+                switch selectedDateFilter {
+                case "Today":
+                    matchesDate = calendar.isDateInToday(date)
+                case "This Week":
+                    matchesDate = calendar.isDate(date, equalTo: Date(), toGranularity: .weekOfYear)
+                case "This Month":
+                    matchesDate = calendar.isDate(date, equalTo: Date(), toGranularity: .month)
+                case "Custom":
+                    matchesDate = (date >= customStartDate && date <= customEndDate)
+                default:
+                    break
+                }
+            }
+
+            return matchesCategory && matchesDate
+        }
+    }
+}
+
+struct ExpenseListView_Previews: PreviewProvider {
+    static var previews: some View {
+        ExpenseListView()
+        
+    }
+}
