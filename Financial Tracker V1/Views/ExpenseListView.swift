@@ -12,17 +12,17 @@ struct ExpenseListView: View {
     @Environment(\.managedObjectContext) private var viewContext
 
     @FetchRequest(
-        sortDescriptors: [NSSortDescriptor(keyPath: \Expense.date, ascending: false)],
+        sortDescriptors: [NSSortDescriptor(keyPath: \ExpenseEntity.date, ascending: false)],
         animation: .default
     )
-    private var expenses: FetchedResults<Expense>
+    private var expenses: FetchedResults<ExpenseEntity>
 
     @State private var selectedCategory: String = "All"
     @State private var selectedDateFilter: String = "All"
     @State private var customStartDate: Date = Calendar.current.date(byAdding: .month, value: -1, to: Date()) ?? Date()
     @State private var customEndDate: Date = Date()
 
-    let allCategories = ["Test1", "Test2", "Test3"]
+    let allCategories = ["All", "Test1", "Test2", "Test3"]
     let dateFilters = ["All", "Today", "This Week", "This Month", "Custom"]
 
     var body: some View {
@@ -108,12 +108,14 @@ struct ExpenseListView: View {
                     }
                 }
             }
+            //Add title to top of screen
             .navigationTitle("My Expenses")
+            
         }
     }
 
 
-    func filteredExpenses() -> [Expense] {
+    func filteredExpenses() -> [ExpenseEntity] {
         expenses.filter { expense in
             var matchesCategory = true
             var matchesDate = true
@@ -147,7 +149,13 @@ struct ExpenseListView: View {
 
 struct ExpenseListView_Previews: PreviewProvider {
     static var previews: some View {
-        ExpenseListView()
+        
+        let context = PersistenceController.preview.container.viewContext
+        
+        NavigationView{
+            ExpenseListView().environment(\.managedObjectContext, context)
+        }
+        
         
     }
 }

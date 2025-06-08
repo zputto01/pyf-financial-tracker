@@ -1,8 +1,8 @@
 //
-//  Expense+CoreDataProperties.swift
+//  ExpenseEntity+CoreDataProperties.swift
 //  Financial Tracker V1
 //
-//  Created by Zackary Puttock on 06/06/2025.
+//  Created by Zackary Puttock on 08/06/2025.
 //
 //
 
@@ -10,10 +10,10 @@ import Foundation
 import CoreData
 
 
-extension Expense {
+extension ExpenseEntity {
 
-    @nonobjc public class func fetchRequest() -> NSFetchRequest<Expense> {
-        return NSFetchRequest<Expense>(entityName: "Expense")
+    @nonobjc public class func fetchRequest() -> NSFetchRequest<ExpenseEntity> {
+        return NSFetchRequest<ExpenseEntity>(entityName: "ExpenseEntity")
     }
 
     @NSManaged public var amount: Double
@@ -25,6 +25,6 @@ extension Expense {
 
 }
 
-extension Expense : Identifiable {
+extension ExpenseEntity : Identifiable {
 
 }

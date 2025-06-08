@@ -124,8 +124,12 @@ struct AvatarView: View {
 
 struct AvatarView_Previews: PreviewProvider {
     static var previews: some View {
+        
+        let context = PersistenceController.preview.container.viewContext
+        
+        
         NavigationView {
-            AvatarView()
+            AvatarView().environment(\.managedObjectContext, context)
         }
     }
 }

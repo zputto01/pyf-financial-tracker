@@ -14,10 +14,17 @@ struct PersistenceController {
     static let preview: PersistenceController = {
         let result = PersistenceController(inMemory: true)
         let viewContext = result.container.viewContext
-        for _ in 0..<10 {
-            let newItem = Item(context: viewContext)
-            newItem.timestamp = Date()
-        }
+        
+        //Mock expense data
+        for i in 1...3 {
+                let mockExpense = ExpenseEntity(context: viewContext)
+                mockExpense.expenseID = UUID()
+                mockExpense.amount = Double(i * 10)
+                mockExpense.category = "Test\(i)"
+                mockExpense.notes = "Note \(i)"
+                mockExpense.expensedescription = "Company \(i)"
+                mockExpense.date = Date()
+            }
         do {
             try viewContext.save()
         } catch {

@@ -155,7 +155,7 @@ struct BudgetSetup: View {
                                     print("Button tapped!")
                                     //Action goes here
                                     
-                                }) {
+                                }) {NavigationLink(destination: AddExpenseView()) {
                                     Text("Confirm & Continue")
                                         .font(.headline)
                                         .padding()
@@ -163,6 +163,7 @@ struct BudgetSetup: View {
                                         .background(Color(red: 75/255, green: 0/255, blue: 130/255)) // Dark purple
                                         .foregroundColor(.white)
                                         .cornerRadius(10)
+                                }
                                 }
                                 .padding(.horizontal)
                             }
@@ -181,8 +182,11 @@ struct BudgetSetup: View {
 
 struct BudgetSetup_Previews: PreviewProvider {
     static var previews: some View {
+        
+        let context = PersistenceController.preview.container.viewContext
+        
         NavigationView {
-            BudgetSetup()
+            BudgetSetup().environment(\.managedObjectContext, context)
         }
     }
 }

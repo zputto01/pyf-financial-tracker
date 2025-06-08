@@ -20,8 +20,11 @@ struct Financial_Tracker_V1App: App {
                 WelcomeScreenView()
                     .environment(\.managedObjectContext, persistenceController.container.viewContext)
                 AddExpenseView()
+                    .environment(\.managedObjectContext, persistenceController.container.viewContext)
                 ExpenseListView()
+                    .environment(\.managedObjectContext, persistenceController.container.viewContext)
                 BudgetSetup()
+                    .environment(\.managedObjectContext, persistenceController.container.viewContext)
                 
             }
             

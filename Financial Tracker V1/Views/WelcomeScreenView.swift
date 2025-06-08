@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct WelcomeScreenView: View {
-    @State private var isCheckedOption1 = false
+    
     @State private var isCheckedOption2 = false
     @State private var isCheckedOption3 = false
     @State private var isCheckedTermsConditions = false
@@ -73,17 +73,8 @@ struct WelcomeScreenView: View {
                             Text("What is goal?")
                                 .font(.headline)
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                            
-                            HStack {
-                                Button(action: {
-                                    isCheckedOption1.toggle()
-                                }) {
-                                    Image(systemName: isCheckedOption1 ? "checkmark.square.fill" : "square")
-                                        .foregroundColor(isCheckedOption1 ? .green : .gray)
-                                }
-                                Text("Option 1")
-                            }
-                            .padding()
+                            //This GoalOptionRowView - can be extracted into a subview and then pasted into its own view file to clean the code. SFT - todo V2 - 11m
+                            GoalOptionRowView()
                             HStack {
                                 Button(action: {
                                     isCheckedOption2.toggle()
@@ -156,10 +147,16 @@ struct WelcomeScreenView: View {
 
 struct WelcomeScreenView_Previews: PreviewProvider {
     static var previews: some View {
+        
+        let context = PersistenceController.preview.container.viewContext
+        
         NavigationView {
-            WelcomeScreenView()
+            WelcomeScreenView().environment(\.managedObjectContext, context)
         }
         
         
     }
 }
+
+
+

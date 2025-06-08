@@ -11,6 +11,8 @@ struct AddExpenseView: View {
     @Environment(\.managedObjectContext) private var viewContext
     @StateObject private var viewModel = ExpenseViewModel()
     
+    @State private var navigateToList = false
+    
     
     let categories = ["Test1", "Test2", "Test3"]
     
@@ -128,6 +130,7 @@ struct AddExpenseView: View {
                             // Save Button
                             Button(action: {
                                 viewModel.saveExpense(context: viewContext)
+                                navigateToList = true
                             }) {
                                 Text("Submit Expense")
                                     .font(.headline)
@@ -137,6 +140,12 @@ struct AddExpenseView: View {
                                     .foregroundColor(.white)
                                     .cornerRadius(10)
                             }
+                            .background(
+                                NavigationLink(destination: ExpenseListView(), isActive: $navigateToList) {
+                                    EmptyView()
+                                }
+                            )
+
                             .padding(.horizontal)
                             
                             Spacer()
@@ -148,12 +157,22 @@ struct AddExpenseView: View {
             
             
         }
+        .navigationTitle(Text("Log New Expense"))
+        //Didnt add Trailing as this will be the button to save expense.
+        .navigationBarItems(leading:
+                                NavigationLink("< Back to Expenses", destination: ExpenseListView())) //Change to dashboard once created
+        
+        
     }
 }
     struct AddExpenseView_Previews: PreviewProvider {
         static var previews: some View {
-            AddExpenseView()
             
+            let context = PersistenceController.preview.container.viewContext
+            
+            NavigationView{
+                AddExpenseView().environment(\.managedObjectContext, context)
+            }
         }
     }
     
