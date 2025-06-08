@@ -141,6 +141,7 @@ struct BudgetSetup: View {
                                 }) {
                                     Text("Random selection")
                                         .font(.headline)
+                                        .foregroundColor(.white)
                                         .padding()
                                         .frame(maxWidth: .infinity)
                                         .background(Color.pink)
@@ -180,6 +181,8 @@ struct BudgetSetup: View {
 
 struct BudgetSetup_Previews: PreviewProvider {
     static var previews: some View {
-        BudgetSetup()
+        NavigationView {
+            BudgetSetup()
+        }
     }
 }

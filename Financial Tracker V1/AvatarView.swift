@@ -8,7 +8,7 @@
 import SwiftUI
 import CoreData
 
-struct AvatarSelectionScreen: View {
+struct AvatarView: View {
     let columns = [
         GridItem(.flexible()),
         GridItem(.flexible()),
@@ -121,6 +121,8 @@ struct AvatarSelectionScreen: View {
 
 struct AvatarSelectionScreen_Previews: PreviewProvider {
     static var previews: some View {
-        AvatarSelectionScreen()
+        NavigationView {
+            AvatarView()
+        }
     }
 }

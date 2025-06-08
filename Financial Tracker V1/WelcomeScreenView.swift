@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct WelcomeScreen: View {
+struct WelcomeScreenView: View {
     @State private var isCheckedOption1 = false
     @State private var isCheckedOption2 = false
     @State private var isCheckedOption3 = false
@@ -132,7 +132,7 @@ struct WelcomeScreen: View {
                         VStack {
                             HStack{
                                 //Navigation block to navigate from Welomce page to Avatar selection Screen. **Will need to add in conditions check before allowing this navigation to next screen.
-                                NavigationLink(destination: AvatarSelectionScreen()) {
+                                NavigationLink(destination: AvatarView()) {
                                     Text("Confirm & Continue")
                                         .font(.headline)
                                         .padding()
@@ -154,6 +154,12 @@ struct WelcomeScreen: View {
         }
     }
 
-#Preview {
-    WelcomeScreen()
+struct WelcomeScreenView_Previews: PreviewProvider {
+    static var previews: some View {
+        NavigationView {
+            WelcomeScreenView()
+        }
+        
+        
+    }
 }
