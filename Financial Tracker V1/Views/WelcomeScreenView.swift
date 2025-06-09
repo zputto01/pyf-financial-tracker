@@ -9,6 +9,8 @@ import SwiftUI
 
 struct WelcomeScreenView: View {
     
+    @Environment(\.managedObjectContext) private var viewContext
+    
     @State private var isCheckedOption2 = false
     @State private var isCheckedOption3 = false
     @State private var isCheckedTermsConditions = false
@@ -123,7 +125,7 @@ struct WelcomeScreenView: View {
                         VStack {
                             HStack{
                                 //Navigation block to navigate from Welomce page to Avatar selection Screen. **Will need to add in conditions check before allowing this navigation to next screen.
-                                NavigationLink(destination: AvatarView()) {
+                                NavigationLink(destination: AvatarView().environment(\.managedObjectContext, viewContext)) {
                                     Text("Confirm & Continue")
                                         .font(.headline)
                                         .padding()

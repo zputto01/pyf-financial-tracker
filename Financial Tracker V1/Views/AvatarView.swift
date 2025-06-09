@@ -9,6 +9,9 @@ import SwiftUI
 import CoreData
 
 struct AvatarView: View {
+    
+    @Environment(\.managedObjectContext) private var viewContext
+    
     let columns = [
         GridItem(.flexible()),
         GridItem(.flexible()),
@@ -99,7 +102,7 @@ struct AvatarView: View {
                                 //Action goes here
                                 
                             }) {
-                                NavigationLink(destination: BudgetSetup()) {
+                                NavigationLink(destination: BudgetSetup().environment(\.managedObjectContext, viewContext)) {
                                     Text("Confirm & Continue")
                                         .font(.headline)
                                         .padding()

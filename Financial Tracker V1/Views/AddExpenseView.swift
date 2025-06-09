@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct AddExpenseView: View {
+    
     @Environment(\.managedObjectContext) private var viewContext
     @StateObject private var viewModel = ExpenseViewModel()
     
@@ -21,7 +22,9 @@ struct AddExpenseView: View {
     
     var body: some View {
         NavigationStack {
+        
             ScrollView {
+        
                 ZStack {
                     Color.purple
                         .ignoresSafeArea()
@@ -30,22 +33,6 @@ struct AddExpenseView: View {
                         
                         // Header with title and avatar
                         VStack {
-                            HStack {
-                                Text("<-")
-                                    .font(.headline)
-                                    .padding()
-                                    .frame(width: 60, height: 40)
-                                    .background(Color(red: 75/255, green: 0/255, blue: 130/255))
-                                    .foregroundColor(.white)
-                                    .cornerRadius(10)
-                                    .padding(.horizontal)
-                                
-                                Text("Log Expense")
-                                    .bold()
-                                    .foregroundColor(.white)
-                                
-                                Spacer()
-                            }
                             
                             HStack {
                                 Text("Need help logging your expense?")
@@ -151,11 +138,11 @@ struct AddExpenseView: View {
                             }
                         
                             .background(
-                                NavigationLink(destination: ExpenseListView(), isActive: $navigateToList) {
+                                NavigationLink(destination: ExpenseListView().environment(\.managedObjectContext, viewContext), isActive: $navigateToList) {
                                     EmptyView()
                                 }
                             )
-                            //Adds alert for validation if it expenses does not pass
+                            //Adds alert for validation if expenses does not pass
                             .alert("Invalid Input", isPresented: $showValidationAlert) {
                                 Button("OK", role: .cancel) { }
                             } message: {
@@ -177,7 +164,7 @@ struct AddExpenseView: View {
         .navigationTitle(Text("Log New Expense"))
         //Didnt add Trailing as this will be the button to save expense.
         .navigationBarItems(leading:
-                                NavigationLink("< Back to Expenses", destination: ExpenseListView())) //Change to dashboard once created
+                                NavigationLink("Back to Expenses", destination: ExpenseListView())) //Change to dashboard once created
         
         
     }

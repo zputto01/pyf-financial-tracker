@@ -10,6 +10,8 @@ import CoreData
 
 struct BudgetSetup: View {
     
+    @Environment(\.managedObjectContext) private var viewContext
+    
     @State private var monthlyIncome = ""
     @State private var rentMortgage = ""
     @State private var savingsPercent: Double = 10
@@ -155,7 +157,7 @@ struct BudgetSetup: View {
                                     print("Button tapped!")
                                     //Action goes here
                                     
-                                }) {NavigationLink(destination: AddExpenseView()) {
+                                }) {NavigationLink(destination: AddExpenseView().environment(\.managedObjectContext, viewContext)) {
                                     Text("Confirm & Continue")
                                         .font(.headline)
                                         .padding()

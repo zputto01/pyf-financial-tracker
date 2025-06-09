@@ -9,6 +9,7 @@ import SwiftUI
 import CoreData
 
 struct ExpenseListView: View {
+    
     @Environment(\.managedObjectContext) private var viewContext
 
     @FetchRequest(
@@ -21,6 +22,9 @@ struct ExpenseListView: View {
     @State private var selectedDateFilter: String = "All"
     @State private var customStartDate: Date = Calendar.current.date(byAdding: .month, value: -1, to: Date()) ?? Date()
     @State private var customEndDate: Date = Date()
+    
+    @State private var selectedExpense: ExpenseEntity?
+    @State private var isEditing = false
 
     let allCategories = ["All", "Test1", "Test2", "Test3"]
     let dateFilters = ["All", "Today", "This Week", "This Month", "Custom"]
@@ -32,7 +36,7 @@ struct ExpenseListView: View {
                     .ignoresSafeArea()
 
                 VStack {
-                    // Filters
+                    //MARK: Filter controls
                     VStack(spacing: 10) {
                         Text("Category")
                             .bold()
@@ -40,7 +44,7 @@ struct ExpenseListView: View {
                         Picker("Category", selection: $selectedCategory) {
                             ForEach(allCategories, id: \.self) { category in
                                 Text(category)
-                                    
+                                
                             }
                         }
                         .pickerStyle(MenuPickerStyle())
@@ -48,7 +52,7 @@ struct ExpenseListView: View {
                         .background(Color.white)
                         .cornerRadius(8)
                         .shadow(radius: 2)
-
+                        
                         Picker("Date Filter", selection: $selectedDateFilter) {
                             ForEach(dateFilters, id: \.self) { filter in
                                 Text(filter)
@@ -56,7 +60,7 @@ struct ExpenseListView: View {
                         }
                         .pickerStyle(SegmentedPickerStyle())
                         .padding()
-
+                        
                         if selectedDateFilter == "Custom" {
                             DatePicker("Start Date", selection: $customStartDate, displayedComponents: .date)
                                 .padding(.horizontal)
@@ -64,47 +68,62 @@ struct ExpenseListView: View {
                                 .padding(.horizontal)
                         }
                     }
-
-                    // Expense List
-                    ScrollView {
-                        VStack(spacing: 16) {
-                            ForEach(filteredExpenses()) { expense in
-                                VStack(alignment: .leading, spacing: 6) {
-                                    HStack {
-                                        Text(expense.category ?? "Unknown")
-                                            .font(.headline)
+                    
+                    
+                    //MARK: Expense List reproduced in a table view
+                    List {
+                        ForEach(filteredExpenses()) { expense in
+                            VStack(alignment: .leading, spacing: 6) {
+                                HStack {
+                                    Text(expense.category ?? "Unknown")
+                                        .font(.headline)
+                                    Spacer()
+                                    Text("£\(expense.amount, specifier: "%.2f")")
+                                        .bold()
+                                }
+                                if let description = expense.expensedescription, !description.isEmpty {
+                                    Text(description)
+                                        .font(.subheadline)
+                                        .foregroundColor(.primary)
+                                }
+                                HStack {
+                                    Text(expense.date ?? Date(), style: .date)
+                                        .font(.subheadline)
+                                        .foregroundColor(.gray)
+                                    if let notes = expense.notes, !notes.isEmpty {
                                         Spacer()
-                                        Text("£\(expense.amount, specifier: "%.2f")")
-                                            .bold()
-                                    }
-                                    
-                                    if let description = expense.expensedescription, !description.isEmpty {
-                                            Text(description)
-                                                .font(.subheadline)
-                                                .foregroundColor(.primary)
-                                        }
-
-                                    HStack {
-                                        Text(expense.date ?? Date(), style: .date)
+                                        Text(notes)
                                             .font(.subheadline)
+                                            .italic()
                                             .foregroundColor(.gray)
-                                        if let notes = expense.notes, !notes.isEmpty {
-                                            Spacer()
-                                            Text(notes)
-                                                .font(.subheadline)
-                                                .italic()
-                                                .foregroundColor(.gray)
-                                        }
                                     }
                                 }
-                                .padding()
-                                .background(Color.white)
-                                .cornerRadius(12)
-                                .shadow(radius: 3)
-                                .padding(.horizontal)
+                            }
+                            .padding()
+                            .background(Color.white)
+                            .cornerRadius(12)
+                            .shadow(radius: 3)
+                            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                                Button {
+                                    selectedExpense = expense
+                                    isEditing = true
+                                } label: {
+                                    Label("Edit", systemImage: "pencil")
+                                }
+                                .tint(.blue)
+                                Button(role: .destructive) {
+                                    delete(expense: expense)
+                                } label: {
+                                    Label("Delete", systemImage: "trash")
+                                }
                             }
                         }
-                        .padding(.top)
+                    }
+                    .listStyle(.plain)
+                    
+                    //MARK: Navigation link for editing an expense
+                    NavigationLink(destination: EditExpenseView(expense: selectedExpense), isActive: $isEditing) {
+                        EmptyView()
                     }
                 }
             }
@@ -114,7 +133,7 @@ struct ExpenseListView: View {
         }
     }
 
-
+    //MARK: Filtering for the expenses
     func filteredExpenses() -> [ExpenseEntity] {
         expenses.filter { expense in
             var matchesCategory = true
@@ -143,6 +162,16 @@ struct ExpenseListView: View {
             }
 
             return matchesCategory && matchesDate
+        }
+    }
+    
+    //MARK: Delete expense
+    func delete(expense: ExpenseEntity) {
+        viewContext.delete(expense)
+        do {
+            try viewContext.save()
+        } catch {
+            print("Failed to delete expense: \(error.localizedDescription)")
         }
     }
 }

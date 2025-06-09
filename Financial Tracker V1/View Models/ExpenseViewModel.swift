@@ -17,7 +17,7 @@ class ExpenseViewModel: ObservableObject {
     @Published var expensedescription: String = ""
 
     
-    //MARK: Function to save expenses
+    //MARK: Method to save expenses
     func saveExpense(context: NSManagedObjectContext) {
         let newExpense = ExpenseEntity(context: context)
         newExpense.expenseID = UUID()
@@ -35,6 +35,18 @@ class ExpenseViewModel: ObservableObject {
             print("Failed to save expenses")
         }
     }
+    
+    //MARK: Method to delete expense
+    func deleteExpense(_ expense: ExpenseEntity, context: NSManagedObjectContext) {
+        context.delete(expense)
+        do {
+            try context.save()
+            print("Expense deleted")
+        } catch {
+            print("Error deleting expense: \(error.localizedDescription)")
+        }
+    }
+
     
     
     //MARK: Function to check if input is valid
