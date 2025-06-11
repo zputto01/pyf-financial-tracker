@@ -24,7 +24,7 @@ struct ExpenseListView: View {
     @State private var customEndDate: Date = Date()
     
     @State private var selectedExpense: ExpenseEntity?
-    @State private var isEditing = false
+    
 
     let allCategories = ["All", "Test1", "Test2", "Test3"]
     let dateFilters = ["All", "Today", "This Week", "This Month", "Custom"]
@@ -106,7 +106,7 @@ struct ExpenseListView: View {
                             .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                                 Button {
                                     selectedExpense = expense
-                                    isEditing = true
+                                    
                                 } label: {
                                     Label("Edit", systemImage: "pencil")
                                 }
@@ -120,10 +120,12 @@ struct ExpenseListView: View {
                         }
                     }
                     .listStyle(.plain)
+                    .scrollContentBackground(.hidden)
+                    .background(Color.purple)
                     
                     //MARK: Navigation link for editing an expense
-                    NavigationLink(destination: EditExpenseView(expense: selectedExpense), isActive: $isEditing) {
-                        EmptyView()
+                    .sheet(item: $selectedExpense) { expense in
+                        EditExpenseView(expense: expense)
                     }
                 }
             }

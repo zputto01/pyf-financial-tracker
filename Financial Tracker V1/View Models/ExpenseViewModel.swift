@@ -15,6 +15,15 @@ class ExpenseViewModel: ObservableObject {
     @Published var notes: String = ""
     @Published var date: Date = Date()
     @Published var expensedescription: String = ""
+    
+    @Published var editingExpense: ExpenseEntity?
+
+    //Loads the instance from edit expense and holds the state, mapping data in and out of core data
+    init(expense: ExpenseEntity? = nil) {
+            if let expense = expense {
+                load(from: expense)
+            }
+        }
 
     
     //MARK: Method to save expenses
@@ -44,6 +53,36 @@ class ExpenseViewModel: ObservableObject {
             print("Expense deleted")
         } catch {
             print("Error deleting expense: \(error.localizedDescription)")
+        }
+    }
+    
+    //MARK: Two Methods to help edit expense
+    
+    //Loads the correct expense that is being edited
+    func load(from expense: ExpenseEntity) {
+        self.editingExpense = expense
+        self.amount = expense.amount
+        self.category = expense.category ?? ""
+        self.notes = expense.notes ?? ""
+        self.date = expense.date ?? Date()
+        self.expensedescription = expense.expensedescription ?? ""
+    }
+
+    //Updates the expense that has been loaded and saves over the existing expense
+    func updateExpense(context: NSManagedObjectContext) {
+        guard let expenseToUpdate = editingExpense else { return }
+        expenseToUpdate.amount = amount
+        expenseToUpdate.category = category
+        expenseToUpdate.notes = notes
+        expenseToUpdate.date = date
+        expenseToUpdate.expensedescription = expensedescription
+
+        do {
+            try validate()
+            try context.save()
+            print("Expense updated successfully.")
+        } catch {
+            print("Failed to update expense: \(error.localizedDescription)")
         }
     }
 

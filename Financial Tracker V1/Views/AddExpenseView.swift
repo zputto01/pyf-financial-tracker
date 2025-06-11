@@ -22,18 +22,19 @@ struct AddExpenseView: View {
     
     var body: some View {
         NavigationStack {
-        
             ScrollView {
-        
                 ZStack {
                     Color.purple
                         .ignoresSafeArea()
                     
                     VStack(spacing: 20) {
+                        Text("Log New Expense")
+                            .font(.largeTitle)
+                            .bold()
+                            //.foregroundColor(.white)
                         
                         // Header with title and avatar
                         VStack {
-                            
                             HStack {
                                 Text("Need help logging your expense?")
                                     .foregroundColor(.white)
@@ -48,63 +49,45 @@ struct AddExpenseView: View {
                         }
                         .padding(.top)
                         
-                        // Form Section
-                        VStack(spacing: 20) {
-                            VStack(alignment: .leading) {
+                        VStack(alignment: .leading, spacing: 15) {
+                            Group {
                                 Text("Amount (£)")
-                                    .bold()
                                     .foregroundColor(.white)
-                                TextField("Enter amount", value: $viewModel.amount, format: .number)
+                                TextField("Amount", value: $viewModel.amount, format: .number)
                                     .keyboardType(.decimalPad)
                                     .padding()
                                     .background(Color.white)
-                                    .cornerRadius(8)
-                                    .shadow(radius: 2)
-                            }
-                            
-                            VStack(spacing: 20) {
-                                VStack(alignment: .leading) {
-                                    Text("Description/Company")
-                                        .bold()
-                                        .foregroundColor(.white)
-                                    TextField("Description/Company", text: $viewModel.expensedescription)
-                                        .padding()
-                                        .background(Color.white)
-                                        .cornerRadius(8)
-                                        .shadow(radius: 2)
-                                }
-                                
-                                VStack(alignment: .leading) {
-                                    Text("Category")
-                                        .bold()
-                                        .foregroundColor(.white)
-                                    Picker("Select Category", selection: $viewModel.category) {
-                                        ForEach(categories, id: \.self) { category in
-                                            Text(category).tag(category)
-                                        }
-                                    }
-                                    .pickerStyle(MenuPickerStyle())
+                                    .cornerRadius(10)
+
+                                Text("Description/Company")
+                                    .foregroundColor(.white)
+                                TextField("Description", text: $viewModel.expensedescription)
                                     .padding()
                                     .background(Color.white)
-                                    .cornerRadius(8)
-                                    .shadow(radius: 2)
+                                    .cornerRadius(10)
+
+                                Text("Category")
+                                    .foregroundColor(.white)
+                                Picker("Category", selection: $viewModel.category) {
+                                    ForEach(categories, id: \.self) { category in
+                                        Text(category).tag(category)
+                                    }
                                 }
+                                .pickerStyle(MenuPickerStyle())
+                                .padding()
+                                .background(Color.white)
+                                .cornerRadius(10)
                                 
-                                VStack(alignment: .leading) {
-                                    Text("Date")
-                                        .bold()
-                                        .foregroundColor(.white)
-                                    DatePicker("Select Date", selection: $viewModel.date, displayedComponents: .date)
-                                        .labelsHidden()
-                                        .datePickerStyle(GraphicalDatePickerStyle())
-                                        .padding()
-                                        .background(Color.white)
-                                        .cornerRadius(8)
-                                        .shadow(radius: 2)
-                                }
+                                Text("Date")
+                                    .foregroundColor(.white)
+                                DatePicker("", selection: $viewModel.date, displayedComponents: .date)
+                                    .labelsHidden()
+                                    .padding()
+                                    .background(Color.white)
+                                    .cornerRadius(10)
                                 
                                 
-                                VStack(alignment: .leading) {
+                                
                                     Text("Notes (optional)")
                                         .bold()
                                         .foregroundColor(.white)
@@ -113,7 +96,7 @@ struct AddExpenseView: View {
                                         .background(Color.white)
                                         .cornerRadius(8)
                                         .shadow(radius: 2)
-                                }
+                                
                             }
                             .padding(.horizontal)
                             
@@ -161,10 +144,10 @@ struct AddExpenseView: View {
             
         }
         
-        .navigationTitle(Text("Log New Expense"))
+        //.navigationTitle(Text("Log New Expense"))
         //Didnt add Trailing as this will be the button to save expense.
         .navigationBarItems(leading:
-                                NavigationLink("Back to Expenses", destination: ExpenseListView())) //Change to dashboard once created
+                                NavigationLink("< Back to Expenses", destination: ExpenseListView().environment(\.managedObjectContext, viewContext))) //Change to dashboard once created
         
         
     }
