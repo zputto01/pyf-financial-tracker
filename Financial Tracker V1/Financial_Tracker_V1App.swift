@@ -10,6 +10,8 @@ import SwiftUI
 @main
 struct Financial_Tracker_V1App: App {
     let persistenceController = PersistenceController.shared
+    
+   
 
     var body: some Scene {
         WindowGroup {
@@ -17,8 +19,10 @@ struct Financial_Tracker_V1App: App {
             NavigationView {
                 WelcomeScreenView()
                     .environment(\.managedObjectContext, persistenceController.container.viewContext)
-                
-            }
+                    }
+                    .onAppear {
+                    CategoryCreator.createDefaultCategories(context:persistenceController.container.viewContext)
+                }
             
             
         }

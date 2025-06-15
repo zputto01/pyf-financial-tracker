@@ -1,0 +1,147 @@
+//
+//  BudgetViewModel.swift
+//  Financial Tracker V1
+//
+//  Created by Zackary Puttock on 12/06/2025.
+//
+
+import Foundation
+
+import CoreData
+
+
+class BudgetViewModel: ObservableObject {
+    @Published var monthlyIncome: Double = 0.0
+    @Published var rentMortgage: Double = 0.0
+    @Published var savingsGoalPercentage: Double = 10
+    @Published var month: Date = Calendar.current.date(from: Calendar.current.dateComponents([.year, .month], from: Date())) ?? Date() //Only uses month and year from current date and sets it to the 1st of the month. This is so we only have a budget per month and avoid duplicates as all budgets start on 1st.
+    
+
+    
+    //MARK: Realtime display of category amounts - before saving budget.
+    var savingsGoalAmount: Double {
+        return monthlyIncome * (savingsGoalPercentage / 100)
+    }
+    
+    var remainingAfterSavingsAndRent: Double {
+        return monthlyIncome - rentMortgage - savingsGoalAmount
+    }
+
+    var foodAllocation: Double {
+        remainingAfterSavingsAndRent * 0.5 //Need to take out hardcoded numbers 
+    }
+
+    var travelAllocation: Double {
+        remainingAfterSavingsAndRent * 0.25
+    }
+
+    var funAllocation: Double {
+        remainingAfterSavingsAndRent * 0.25
+    }
+    
+    var formattedBudgetMonth: String {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "LLLL yyyy"  //eg June 2025
+        return formatter.string(from: month)
+    }
+    
+    
+    //MARK: Method to save budget
+    func saveBudget(context: NSManagedObjectContext) {
+        let newBudget = BudgetEntity(context: context)
+        newBudget.budgetID = UUID()
+        newBudget.monthlyIncome = monthlyIncome
+        newBudget.rentMortgage = rentMortgage
+        newBudget.savingsGoalPercentage = Int64(savingsGoalPercentage)
+        newBudget.month = month
+        
+        
+        //Fetching the predefined CategoryBudget entities
+        let request: NSFetchRequest<CategoryBudgetEntity> = CategoryBudgetEntity.fetchRequest()
+        
+        do {
+            let categories = try context.fetch(request)
+            
+            //Loop through each category and assign an amount - using switch/case - good for extensibility
+            for category in categories {
+                        guard let name = category.category?.lowercased() else { continue }
+
+                    switch name {
+                        case "food":
+                            category.allocatedAmount = foodAllocation
+                        case "fun":
+                            category.allocatedAmount = funAllocation
+                        case "travel":
+                        category.allocatedAmount = travelAllocation
+                        default:
+                            category.allocatedAmount = 0.0
+                        }
+
+                        category.budget = newBudget  // link to the budget
+                    }
+            
+            try validate()
+            try context.save()
+            print("Budget saved: Monthly income £\(monthlyIncome) with rent or mortgage £\(rentMortgage)")
+            
+        } catch {
+            print("Failed to save budget")
+        }
+    }
+    
+    
+    //MARK: Function to check if input is valid
+    func isValid() -> Bool {
+        return monthlyIncome > 0 && rentMortgage >= 0 && (rentMortgage < monthlyIncome) //More validation needed
+    }
+    
+    //MARK: Validate check to throw exception
+    func validate() throws {
+        if monthlyIncome <= 0 {
+            throw ValidationError.invalidAmount
+        }
+        if rentMortgage < 0 {
+            throw ValidationError.invalidAmount
+        }
+        if  !(rentMortgage < monthlyIncome) {
+            throw ValidationError.rentLowerThanIncome
+        }
+    }
+
+    //Switch case - validation message terminal
+    //Using enums - seperate logic better, scalable and resuable
+    enum ValidationError: Error, LocalizedError {
+        case invalidAmount
+        case rentLowerThanIncome
+
+
+        var errorDescription: String? {
+            switch self {
+            case .invalidAmount:
+                return "Amount must be greater than zero."
+            case .rentLowerThanIncome:
+                return "Please input a rent or mortgage amount that is lower than income amount"
+            }
+        }
+    }
+   
+    //MARK: Validation Message in UI
+    //need to add in cases where 2 or all 3 validation fail could look at enums later on
+    func getValidationMessage() -> String {
+        if monthlyIncome <= 0 {
+            return "Monthly income must be more than 0"
+        }
+        if rentMortgage < 0 {
+            return "Rent or mortgage must be equal or more than 0"
+        }
+        if !(rentMortgage < monthlyIncome) {
+            return "Please enter a rent or mortgage amount that is lower than your income"
+        }
+        return "Unknown validation error."
+    }
+
+    
+    
+    
+    
+}

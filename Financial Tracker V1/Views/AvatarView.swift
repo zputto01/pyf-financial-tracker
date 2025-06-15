@@ -102,7 +102,7 @@ struct AvatarView: View {
                                 //Action goes here
                                 
                             }) {
-                                NavigationLink(destination: BudgetSetup().environment(\.managedObjectContext, viewContext)) {
+                                NavigationLink(destination: BudgetSetupView().environment(\.managedObjectContext, viewContext)) {
                                     Text("Confirm & Continue")
                                         .font(.headline)
                                         .padding()
