@@ -14,6 +14,7 @@
         <attribute name="categoryIcon" optional="YES" attributeType="String"/>
         <attribute name="progress" optional="YES" attributeType="Double" defaultValueString="0.0" usesScalarValueType="YES"/>
         <relationship name="budget" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="BudgetEntity" inverseName="categoryBudgets" inverseEntity="BudgetEntity"/>
+        <relationship name="expenses" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="ExpenseEntity" inverseName="categoryBudget" inverseEntity="ExpenseEntity"/>
     </entity>
     <entity name="ExpenseEntity" representedClassName="ExpenseEntity" syncable="YES">
         <attribute name="amount" optional="YES" attributeType="Double" defaultValueString="0" usesScalarValueType="YES"/>
@@ -22,6 +23,7 @@
         <attribute name="expensedescription" optional="YES" attributeType="String"/>
         <attribute name="expenseID" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
         <attribute name="notes" optional="YES" attributeType="String"/>
+        <relationship name="categoryBudget" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="CategoryBudgetEntity" inverseName="expenses" inverseEntity="CategoryBudgetEntity"/>
     </entity>
     <entity name="Item" representedClassName="Item" syncable="YES" codeGenerationType="class">
         <attribute name="timestamp" optional="YES" attributeType="Date" usesScalarValueType="NO"/>

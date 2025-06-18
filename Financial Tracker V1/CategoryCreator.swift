@@ -13,7 +13,7 @@ import CoreData
 
 struct CategoryCreator {
     
-    static let categories = ["Food", "Travel", "Fun"]
+    static let categories = ["Food", "Travel", "Fun", "RentMortgage", "Savings"]
     
     static func createDefaultCategories(context: NSManagedObjectContext) {
         
@@ -29,7 +29,7 @@ struct CategoryCreator {
 
             do {
                 try context.save()
-                //Setting a flag that to Yes, that categories setup
+                //Setting a flag to Yes, so that categories are noted to be setup
                 UserDefaults.standard.set(true, forKey: "didSetupCategories")
                 print("Default categories created")
             } catch {

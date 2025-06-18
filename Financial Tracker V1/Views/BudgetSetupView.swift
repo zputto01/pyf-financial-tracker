@@ -14,9 +14,11 @@ struct BudgetSetupView: View {
     @Environment(\.managedObjectContext) private var viewContext
     @StateObject private var viewModel = BudgetViewModel()
     
-    @State private var navigateToDashboard = false
+    @State private var navigateToAddExpenses = false
     @State private var showValidationAlert = false
     @State private var validationMessage = ""
+    
+    @State private var savedBudget: BudgetEntity? = nil
     
     let columns = [
         GridItem(.flexible()),
@@ -174,9 +176,11 @@ struct BudgetSetupView: View {
                         VStack {
                             Button(action: {
                                 //Checks if passes validation
-                                if viewModel.isValid() {
-                                        viewModel.saveBudget(context: viewContext)
-                                        navigateToDashboard = true
+                                if let saved = viewModel.saveBudget(context: viewContext) {
+                                    print("Budget saved: \(saved)")
+                                    savedBudget = saved
+                                        navigateToAddExpenses = true
+                                    print("Navigation flag set to TRUE")
                                     } else {
                                         validationMessage = viewModel.getValidationMessage()
                                         showValidationAlert = true
@@ -190,22 +194,23 @@ struct BudgetSetupView: View {
                                     .foregroundColor(.white)
                                     .cornerRadius(10)
                             }
-                        
-                            .background(
-                                NavigationLink(destination: AddExpenseView().environment(\.managedObjectContext, viewContext), isActive: $navigateToDashboard) {
-                                    EmptyView()
-                                }
-                            ) //Adds alert for validation if budget does not pass
                             .alert("Invalid Input", isPresented: $showValidationAlert) {
                                 Button("OK", role: .cancel) { }
                             } message: {
                                 Text(validationMessage)
                             }
                             
-                            .padding(.horizontal)
-                            
+        
                             Spacer()
                                 }
+                        NavigationLink(
+                            destination: destinationView(),isActive: $navigateToAddExpenses
+                        ) {
+                            EmptyView()
+                        }
+                        
+                        
+                        
                                 .padding(.horizontal)
                             
                             
@@ -213,12 +218,25 @@ struct BudgetSetupView: View {
                         .padding()
                     }
                 }
+            }.onAppear {
+                print("📱 BudgetSetupView appeared")
             }
         }
+    //Due to conditional destination logic, need to use seperate function and @viewBuilder, to progress to net page
+    @ViewBuilder
+    private func destinationView() -> some View {
+        if let budget = savedBudget {
+            AddExpenseView(viewModel: ExpenseViewModel(budget: budget))
+                .environment(\.managedObjectContext, viewContext)
+        } else {
+            EmptyView()
+        }
+    }
+    
     }
 
 
-    
+
 
 
 struct BudgetSetupView_Previews: PreviewProvider {

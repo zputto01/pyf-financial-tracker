@@ -2,7 +2,7 @@
 //  ExpenseEntity+CoreDataProperties.swift
 //  Financial Tracker V1
 //
-//  Created by Zackary Puttock on 08/06/2025.
+//  Created by Zackary Puttock on 18/06/2025.
 //
 //
 
@@ -22,6 +22,7 @@ extension ExpenseEntity {
     @NSManaged public var expensedescription: String?
     @NSManaged public var expenseID: UUID?
     @NSManaged public var notes: String?
+    @NSManaged public var categoryBudget: CategoryBudgetEntity?
 
 }
 

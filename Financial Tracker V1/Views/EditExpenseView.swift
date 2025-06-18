@@ -13,15 +13,19 @@ struct EditExpenseView: View {
        @Environment(\.dismiss) private var dismiss
 
        @StateObject private var viewModel: ExpenseViewModel
-       var expense: ExpenseEntity?
+       //var expense: ExpenseEntity?
 
-       // Initalises the the view model state with the existing instance of expense that is being edited, passing it onto the view model
-       init(expense: ExpenseEntity?) {
-           _viewModel = StateObject(wrappedValue: ExpenseViewModel(expense: expense))
-           self.expense = expense
-       }
+       // Initalises the the view model state with the existing instance of expense that is being edited, along with categorybudget and budget passing it onto the view model
+    init(expense: ExpenseEntity) {
+        if let budget = expense.categoryBudget?.budget {
+            let viewModel = ExpenseViewModel(expense: expense, budget: budget)
+            _viewModel = StateObject(wrappedValue: viewModel)
+        } else {
+            fatalError("Expense is not linked to a budget!")
+        }
+    }
 
-       let categories = ["Test1", "Test2", "Test3"]
+       //let categories = ["Test1", "Test2", "Test3"]
 
        var body: some View {
            NavigationStack {
@@ -70,11 +74,13 @@ struct EditExpenseView: View {
 
                                    Text("Category")
                                        .foregroundColor(.white)
-                                   Picker("Category", selection: $viewModel.category) {
-                                       ForEach(categories, id: \.self) { category in
-                                           Text(category).tag(category)
-                                       }
-                                   }
+                                   //START
+                                   Picker("Category", selection: $viewModel.selectedCategory) {
+                                                       ForEach(viewModel.availableCategories, id: \.self) { category in
+                                                           Text(category.category ?? "Unknown")
+                                                               .tag(category as CategoryBudgetEntity?)
+                                                       }
+                                                   }
                                    .pickerStyle(MenuPickerStyle())
                                    .padding()
                                    .background(Color.white)
@@ -122,16 +128,32 @@ struct EditExpenseView: View {
 struct EditExpenseView_Previews: PreviewProvider {
     static var previews: some View {
         let context = PersistenceController.preview.container.viewContext
-        let dummy = ExpenseEntity(context: context)
-        dummy.expenseID = UUID()
-        dummy.amount = 10.99
-        dummy.category = "Test"
-        dummy.expensedescription = "Coffee"
-        dummy.date = Date()
-        dummy.notes = "Preview"
 
-        return EditExpenseView(expense: dummy)
+        // Dummy budget
+        let budget = BudgetEntity(context: context)
+        budget.month = Date()
+        budget.monthlyIncome = 3000
+        budget.rentMortgage = 1000
+
+        // Dummy category
+        let category = CategoryBudgetEntity(context: context)
+        category.category = "Food"
+        category.allocatedAmount = 300
+        category.budget = budget
+
+        // Dummy expense
+        let expense = ExpenseEntity(context: context)
+        expense.expenseID = UUID()
+        expense.amount = 10.99
+        expense.expensedescription = "Coffee"
+        expense.date = Date()
+        expense.notes = "Preview"
+        expense.categoryBudget = category
+        expense.category = category.category
+
+        return EditExpenseView(expense: expense)
             .environment(\.managedObjectContext, context)
     }
 }
+
 

@@ -9,8 +9,10 @@ import SwiftUI
 
 struct AddExpenseView: View {
     
+    @ObservedObject var viewModel: ExpenseViewModel
+    
     @Environment(\.managedObjectContext) private var viewContext
-    @StateObject private var viewModel = ExpenseViewModel()
+    //@StateObject private var viewModel = ExpenseViewModel()
     
     @State private var navigateToList = false
     @State private var showValidationAlert = false
@@ -18,7 +20,11 @@ struct AddExpenseView: View {
 
     
     
-    let categories = ["Test1", "Test2", "Test3"]
+//    init(viewModel: ExpenseViewModel) {
+//            _viewModel = StateObject(wrappedValue: viewModel)
+//        }
+    
+    // START let categories = ["Test1", "Test2", "Test3"]
     
     var body: some View {
         NavigationStack {
@@ -68,11 +74,12 @@ struct AddExpenseView: View {
 
                                 Text("Category")
                                     .foregroundColor(.white)
-                                Picker("Category", selection: $viewModel.category) {
-                                    ForEach(categories, id: \.self) { category in
-                                        Text(category).tag(category)
-                                    }
-                                }
+                                Picker("Category", selection: $viewModel.selectedCategory) {
+                                    ForEach(viewModel.availableCategories, id: \.self) { category in
+                                    Text(category.category ?? "Unknown")
+                                        .tag(category as CategoryBudgetEntity?)
+                                                    }
+                                                }
                                 .pickerStyle(MenuPickerStyle())
                                 .padding()
                                 .background(Color.white)
@@ -125,6 +132,11 @@ struct AddExpenseView: View {
                                     EmptyView()
                                 }
                             )
+                            
+                            //Remove background and copy what is in BudgetSetupView to move onto the list Expense view.
+                            
+                            
+                            
                             //Adds alert for validation if expenses does not pass
                             .alert("Invalid Input", isPresented: $showValidationAlert) {
                                 Button("OK", role: .cancel) { }
@@ -142,25 +154,56 @@ struct AddExpenseView: View {
             }
             
             
+            
         }
         
         //.navigationTitle(Text("Log New Expense"))
         //Didnt add Trailing as this will be the button to save expense.
-        .navigationBarItems(leading:
-                                NavigationLink("< Back to Expenses", destination: ExpenseListView().environment(\.managedObjectContext, viewContext))) //Change to dashboard once created
-        
-        
-    }
-}
-    struct AddExpenseView_Previews: PreviewProvider {
-        static var previews: some View {
-            
-            let context = PersistenceController.preview.container.viewContext
-            
-            NavigationView{
-                AddExpenseView().environment(\.managedObjectContext, context)
+//        .navigationBarItems(leading:
+//                                NavigationLink("< Back to Expenses", destination: ExpenseListView().environment(\.managedObjectContext, viewContext))) //Change to dashboard once created
+        .onAppear {
+            if let budget = viewModel.budget {
+                viewModel.loadCategories(for: budget)
             }
         }
+        
+        
+        
+        
     }
+    //To note add all the stuff we need to the expense list view, then sort out the nav link here, need to add an innit to expenselistview to accept budget
+//    @ViewBuilder
+//    private func backToExpensesDestination() -> some View {
+//        if let budget = viewModel.budget {
+//            ExpenseListView(budget: budget)
+//                .environment(\.managedObjectContext, viewContext)
+//        } else {
+//            EmptyView()
+//        }
+//    }
+}
+struct AddExpenseView_Previews: PreviewProvider {
+    static var previews: some View {
+        let context = PersistenceController.preview.container.viewContext
+
+        // Create dummy budget
+        let budget = BudgetEntity(context: context)
+        budget.month = Calendar.current.date(from: DateComponents(year: 2025, month: 6))!
+
+        // Create dummy category
+        let food = CategoryBudgetEntity(context: context)
+        food.category = "Food"
+        food.allocatedAmount = 300
+        food.budget = budget
+        budget.addToCategoryBudgets(food)
+
+        return NavigationView {
+            AddExpenseView(viewModel: ExpenseViewModel(budget: budget))
+                .environment(\.managedObjectContext, context)
+        }
+    }
+}
+
+
     
 

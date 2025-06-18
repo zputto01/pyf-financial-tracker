@@ -11,34 +11,53 @@ import CoreData
 
 class ExpenseViewModel: ObservableObject {
     @Published var amount: Double = 0.0
-    @Published var category: String = ""
+    // START @Published var category: String = ""
     @Published var notes: String = ""
     @Published var date: Date = Date()
     @Published var expensedescription: String = ""
     
+    @Published var selectedCategory: CategoryBudgetEntity?
+    @Published var availableCategories: [CategoryBudgetEntity] = []
+    
     @Published var editingExpense: ExpenseEntity?
+    @Published var budget: BudgetEntity?
 
-    //Loads the instance from edit expense and holds the state, mapping data in and out of core data
-    init(expense: ExpenseEntity? = nil) {
-            if let expense = expense {
-                load(from: expense)
-            }
+    //Loads the instance from edit expense and holds the state, mapping data in and out of core data. Updated to pull through category budgets and a budget.
+    init(expense: ExpenseEntity, budget: BudgetEntity) {
+        self.budget = budget
+        self.availableCategories = budget.categoryBudgets?.allObjects as? [CategoryBudgetEntity] ?? []
+        self.selectedCategory = expense.categoryBudget
+        load(from: expense)
+    }
+    //Load the budget that has the relevant categories related to it
+    init(budget: BudgetEntity) {
+            self.budget = budget
+            self.availableCategories = budget.categoryBudgets?.allObjects as? [CategoryBudgetEntity] ?? []
+            self.selectedCategory = availableCategories.first
         }
 
     
     //MARK: Method to save expenses
     func saveExpense(context: NSManagedObjectContext) {
+        guard let selectedCategory = selectedCategory else {
+                    print("No category selected")
+                    return
+                }
+        
         let newExpense = ExpenseEntity(context: context)
         newExpense.expenseID = UUID()
         newExpense.amount = amount
-        newExpense.category = category
+        //newExpense.category = category
         newExpense.notes = notes
         newExpense.date = date
         newExpense.expensedescription = expensedescription
+        
+        newExpense.category = selectedCategory.category
+        newExpense.categoryBudget = selectedCategory
         do {
             try validate()
             try context.save()
-            print("Expense saved: £\(amount) in category \(category)")
+            print("Expense saved: £\(amount) in category \(selectedCategory)")
             
         } catch {
             print("Failed to save expenses")
@@ -62,7 +81,7 @@ class ExpenseViewModel: ObservableObject {
     func load(from expense: ExpenseEntity) {
         self.editingExpense = expense
         self.amount = expense.amount
-        self.category = expense.category ?? ""
+        self.selectedCategory = expense.categoryBudget
         self.notes = expense.notes ?? ""
         self.date = expense.date ?? Date()
         self.expensedescription = expense.expensedescription ?? ""
@@ -70,12 +89,15 @@ class ExpenseViewModel: ObservableObject {
 
     //Updates the expense that has been loaded and saves over the existing expense
     func updateExpense(context: NSManagedObjectContext) {
-        guard let expenseToUpdate = editingExpense else { return }
+        guard let expenseToUpdate = editingExpense,
+                  let selectedCategory = selectedCategory else { return }
         expenseToUpdate.amount = amount
-        expenseToUpdate.category = category
+        //expenseToUpdate.category = category
         expenseToUpdate.notes = notes
         expenseToUpdate.date = date
         expenseToUpdate.expensedescription = expensedescription
+        expenseToUpdate.category = selectedCategory.category
+        expenseToUpdate.categoryBudget = selectedCategory
 
         do {
             try validate()
@@ -90,7 +112,7 @@ class ExpenseViewModel: ObservableObject {
     
     //MARK: Function to check if input is valid
     func isValid() -> Bool {
-        return amount > 0 && !category.isEmpty && !expensedescription.isEmpty
+        return amount > 0 && selectedCategory != nil && !expensedescription.isEmpty
     }
 
     //MARK: Validate check to throw exception
@@ -98,7 +120,7 @@ class ExpenseViewModel: ObservableObject {
         if amount <= 0 {
             throw ValidationError.invalidAmount
         }
-        if category.isEmpty {
+        if selectedCategory == nil {
             throw ValidationError.missingCategory
         }
         if expensedescription.isEmpty {
@@ -131,7 +153,7 @@ class ExpenseViewModel: ObservableObject {
         if amount <= 0 {
             return "Amount must be greater than zero."
         }
-        if category.isEmpty {
+        if selectedCategory == nil {
             return "Please select a category."
         }
         if expensedescription.trimmingCharacters(in: .whitespaces).isEmpty {
@@ -140,5 +162,12 @@ class ExpenseViewModel: ObservableObject {
         return "Unknown validation error."
     }
 
+    func loadCategories(for budget: BudgetEntity) {
+        self.budget = budget
+        self.availableCategories = budget.categoryBudgets?.allObjects as? [CategoryBudgetEntity] ?? []
+        self.selectedCategory = availableCategories.first
+    }
     
 }
+
+
