@@ -6,13 +6,152 @@
 //
 
 import SwiftUI
+import Charts
 
 struct DashboardView: View {
+    
+    @Environment(\.managedObjectContext) private var viewContext
+    @StateObject private var viewModel = DashboardViewModel()
+    
+    var budget: BudgetEntity
+    
     var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    Text("Dashboard")
+                        .font(.largeTitle)
+                        .bold()
+                    
+                    Text("Month: \(formattedMonth(budget.month))")
+                        .font(.title3)
+                    
+                    Divider()
+                    
+                    //MARK: Category card section
+                    //Implement swipable category cards injecting a category card view - for added modulaisation
+                    Text("🧾 Category Cards")
+                        .font(.headline)
+                        .padding(.top)
+                    
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 16) {
+                            ForEach(viewModel.categorySummaries) { summary in
+                                CategoryCardView(summary: summary)
+                            }
+                        }
+                        .padding(.horizontal)
+                    }
+                    
+                    //MARK: Savings Progress Bard
+                    //Implement a bar chart with savings progress
+                    Text("📊 Savings Progress")
+                    SavingsProgressBarView(
+                        allocated: viewModel.savingsAllocated,
+                        actual: viewModel.savingsSpent
+                    )
+                    
+                    //MARK: Spending Donut Chart
+                    //Implement dual donut chart with spending and budget for comparison injecting from Dual Donut Pie chart view - for added modularisation.
+                    Text("📊 Spending Chart")
+                    DualDonutPieChartView(chartData: viewModel.chartData)
+                        .frame(height: 300)
+                        .padding(.vertical)
+                    
+                    
+                    //MARK: Most recent expenses - (Max 5)
+                    //Pull through the most recent expenses - max 5
+                    Text("📅 Recent Expenses List")
+                    ForEach(viewModel.recentExpenses, id: \.self) { expense in
+                        VStack(alignment: .leading) {
+                            HStack {
+                                Text(expense.category ?? "Unknown")
+                                    .bold()
+                                Spacer()
+                                Text("£\(expense.amount, specifier: "%.2f")")
+                            }
+                            Text(expense.expensedescription ?? "")
+                                .font(.subheadline)
+                                .foregroundColor(.secondary)
+                            Text(expense.date ?? Date(), style: .date)
+                                .font(.caption)
+                                .foregroundColor(.gray)
+                        }
+                        .padding()
+                        .background(Color.white)
+                        .cornerRadius(8)
+                        .shadow(radius: 1)
+                    }
+                    
+                    Spacer()
+                }
+                .padding()
+            }
+            
+            .background(Color.purple)
+            
+            .onAppear {
+                viewModel.loadDashboardData(context: viewContext)
+                viewModel.loadRecentExpenses(context: viewContext)
+            }
+            
+            
+            
+        }
     }
-}
+           //Format the date so it is just Month and Year
+            private func formattedMonth(_ date: Date?) -> String {
+                guard let date = date else { return "Unknown" }
+                let formatter = DateFormatter()
+                formatter.dateFormat = "MMMM yyyy"
+                return formatter.string(from: date)
+            }
+        
+        
+        
 
-#Preview {
-    DashboardView()
+
+    }
+
+//Dummy data for the preview 
+struct DashboardView_Previews: PreviewProvider {
+    static var previews: some View {
+        let context = PersistenceController.preview.container.viewContext
+        let sampleBudget = BudgetEntity(context: context)
+        sampleBudget.month = Date()
+        sampleBudget.monthlyIncome = 3000
+        sampleBudget.rentMortgage = 1200
+        sampleBudget.savingsGoalPercentage = 20
+        
+        let food = CategoryBudgetEntity(context: context)
+        food.category = "Food"
+        food.allocatedAmount = 300
+        food.budget = sampleBudget
+
+        let transport = CategoryBudgetEntity(context: context)
+        transport.category = "Transport"
+        transport.allocatedAmount = 100
+        transport.budget = sampleBudget
+
+        let fun = CategoryBudgetEntity(context: context)
+        fun.category = "Fun"
+        fun.allocatedAmount = 100
+        fun.budget = sampleBudget
+        
+        let savings = CategoryBudgetEntity(context: context)
+        savings.category = "Savings"
+        savings.allocatedAmount = 120
+        savings.budget = sampleBudget
+        
+        sampleBudget.addToCategoryBudgets(food)
+        sampleBudget.addToCategoryBudgets(transport)
+        sampleBudget.addToCategoryBudgets(food)
+        sampleBudget.addToCategoryBudgets(savings)
+        
+        
+        
+
+        return DashboardView(budget: sampleBudget)
+            .environment(\.managedObjectContext, context)
+    }
 }

@@ -6,3 +6,141 @@
 //
 
 import Foundation
+import CoreData
+
+// MARK: - Supporting Models
+
+struct CategorySummary: Identifiable {
+    let id = UUID()
+    let category: String
+    let allocated: Double
+    let spent: Double
+    let remaining: Double
+}
+
+struct DashboardChartData: Identifiable {
+    let id = UUID()
+    let category: String
+    let type: String // "Spent" or "Unspent"
+    let amount: Double
+}
+
+// MARK: - Dashboard ViewModel
+
+class DashboardViewModel: ObservableObject {
+    @Published var recentExpenses: [ExpenseEntity] = []
+    @Published var categorySummaries: [CategorySummary] = []
+    @Published var chartData: [DashboardChartData] = []
+    @Published var totalAllocated: Double = 0.0
+    @Published var totalSpent: Double = 0.0
+
+    @Published var savingsAllocated: Double = 0.0
+    @Published var savingsSpent: Double = 0.0
+    
+    func loadDashboardData(context: NSManagedObjectContext) {
+        
+        //Get current month, so we know what months budget and expenses to display
+        let currentMonth = Calendar.current.date(from: Calendar.current.dateComponents([.year, .month], from: Date()))!
+
+        //Queries core date for the budget that matches the current month above
+        let budgetRequest: NSFetchRequest<BudgetEntity> = BudgetEntity.fetchRequest()
+        
+        //Comparing month in budget with full date in expenses
+        let startOfMonth = Calendar.current.date(from: Calendar.current.dateComponents([.year, .month], from: Date()))!
+        let endOfMonth = Calendar.current.date(byAdding: DateComponents(month: 1, day: -1), to: startOfMonth)!
+
+        budgetRequest.predicate = NSPredicate(format: "month >= %@ AND month <= %@", startOfMonth as NSDate, endOfMonth as NSDate)
+
+
+        do {
+            //Catches possible exception, if no current month has a matching budget
+            guard let budget = try context.fetch(budgetRequest).first else {
+                print("No budget found for current month.")
+                return
+            }
+
+            
+            //Gets all category budgets for the current months budet
+            let categories = budget.categoryBudgets?.allObjects as? [CategoryBudgetEntity] ?? []
+            
+
+            //Gets all expenses related to that budget
+            let expensesRequest: NSFetchRequest<ExpenseEntity> = ExpenseEntity.fetchRequest()
+            expensesRequest.predicate = NSPredicate(format: "budget == %@", budget)
+            let expenses = try context.fetch(expensesRequest)
+            
+            
+            //Get the savings category and amount saved against it
+            let savingsCategory = categories.first { $0.category?.lowercased() == "savings" }
+            let savingsAllocated = savingsCategory?.allocatedAmount ?? 0
+
+            //Get the savings that have been logged
+            let savingsSpent = expenses
+                .filter { $0.category?.lowercased() == "savings" }
+                .reduce(0.0) { $0 + $1.amount }
+
+            self.savingsAllocated = savingsAllocated
+            self.savingsSpent = savingsSpent
+            
+
+            var chart: [DashboardChartData] = []
+            var summaries: [CategorySummary] = []
+            var totalAllocated: Double = 0.0
+            var totalSpent: Double = 0.0
+
+            //Loop over each category to get the category and budget amount
+            for category in categories {
+                let categoryName = category.category ?? "Unknown"
+                let allocated = category.allocatedAmount
+
+                //Filter category by just their expenses and get total amount
+                let spent = expenses
+                    .filter { $0.category?.lowercased() == categoryName.lowercased() }
+                    .reduce(0.0) { $0 + $1.amount }
+
+                //Calculates what is left from the allocated after spent
+                let unspent = max(allocated - spent, 0.0)
+                let remaining = unspent
+
+                // Pie chart slices for spent and unspent
+                chart.append(DashboardChartData(category: categoryName, type: "Spent", amount: spent))
+                chart.append(DashboardChartData(category: categoryName, type: "Unspent", amount: unspent))
+
+                // Swipeable card data
+                summaries.append(CategorySummary(
+                    category: categoryName,
+                    allocated: allocated,
+                    spent: spent,
+                    remaining: remaining
+                ))
+
+                totalAllocated += allocated
+                totalSpent += spent
+            }
+            
+            //Push data to UI
+            self.chartData = chart
+            self.categorySummaries = summaries
+            self.totalAllocated = totalAllocated
+            self.totalSpent = totalSpent
+
+        } catch {
+            print("Failed to load dashboard data: \(error)")
+        }
+    }
+    
+    //Function to load the 5 most recent expenses using the expense entity
+    func loadRecentExpenses(context: NSManagedObjectContext) {
+        let request: NSFetchRequest<ExpenseEntity> = ExpenseEntity.fetchRequest()
+        request.sortDescriptors = [NSSortDescriptor(keyPath: \ExpenseEntity.date, ascending: false)]
+        request.fetchLimit = 5
+        
+        do {
+            self.recentExpenses = try context.fetch(request)
+        } catch {
+            print("Failed to fetch recent expenses: \(error)")
+            self.recentExpenses = []
+        }
+    }
+    
+}
