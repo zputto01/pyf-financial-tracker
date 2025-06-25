@@ -16,13 +16,9 @@ struct EditExpenseView: View {
        //var expense: ExpenseEntity?
 
        // Initalises the the view model state with the existing instance of expense that is being edited, along with categorybudget and budget passing it onto the view model
-    init(expense: ExpenseEntity) {
-        if let budget = expense.categoryBudget?.budget {
-            let viewModel = ExpenseViewModel(expense: expense, budget: budget)
+    init(expense: ExpenseEntity, budget: BudgetEntity?) {
+        let viewModel = ExpenseViewModel(expense: expense, budget: budget)
             _viewModel = StateObject(wrappedValue: viewModel)
-        } else {
-            fatalError("Expense is not linked to a budget!")
-        }
     }
 
        //let categories = ["Test1", "Test2", "Test3"]
@@ -30,16 +26,13 @@ struct EditExpenseView: View {
        var body: some View {
            NavigationStack {
                ScrollView {
-                   ZStack {
-                       Color.purple.ignoresSafeArea()
-
                        VStack(spacing: 20) {
                            Text("Edit Expense")
                                .font(.largeTitle)
                                .bold()
                                //.foregroundColor(.white)
                            
-                           VStack {
+                           
                                HStack {
                                    Text("Need help logging your expense?")
                                        .foregroundColor(.white)
@@ -64,13 +57,18 @@ struct EditExpenseView: View {
                                        .padding()
                                        .background(Color.white)
                                        .cornerRadius(10)
-
+                                //Updated wth onChange and using categorySelector, auto-updates the cateory picker
                                    Text("Description/Company")
                                        .foregroundColor(.white)
                                    TextField("Description", text: $viewModel.expensedescription)
                                        .padding()
                                        .background(Color.white)
                                        .cornerRadius(10)
+                                       .onChange(of: viewModel.expensedescription) { newValue in
+                                               if let suggested = CategorySuggester.suggestCategory(for: newValue, from: viewModel.availableCategories) {
+                                                   viewModel.selectedCategory = suggested
+                                               }
+                                           }
 
                                    Text("Category")
                                        .foregroundColor(.white)
@@ -117,10 +115,14 @@ struct EditExpenseView: View {
                                    .foregroundColor(.white)
                                    .cornerRadius(12)
                            }
-                           .padding()
+                           .padding(.top)
                        }
+                       .background(Color.purple)
+                       .ignoresSafeArea(.keyboard, edges: .bottom)
+                       .onTapGesture {
+                           hideKeyboard()
                    }
-               }
+               
            }
        }
 }
@@ -151,7 +153,7 @@ struct EditExpenseView_Previews: PreviewProvider {
         expense.categoryBudget = category
         expense.category = category.category
 
-        return EditExpenseView(expense: expense)
+        return EditExpenseView(expense: expense, budget: budget)
             .environment(\.managedObjectContext, context)
     }
 }
