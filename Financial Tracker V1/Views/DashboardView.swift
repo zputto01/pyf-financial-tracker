@@ -19,9 +19,17 @@ struct DashboardView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
+                   
+                    //Pulls in reusable avatar message view and uses the avatar Message Manager to return message dependant on screen and screen information and context.
+                    AvatarMessageView(
+                        message: AvatarMessageManager.message(for: .dashboard(budget: budget))
+                    )
+                    
                     Text("Dashboard")
                         .font(.largeTitle)
                         .bold()
+                    
+                    
                     
                     Text("Month: \(formattedMonth(budget.month))")
                         .font(.title3)
