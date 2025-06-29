@@ -10,13 +10,16 @@ import CoreData
 
 struct ExpenseListView: View {
     
+    //Updated view to accept budget entity - so correct categories are pulled through
     @Environment(\.managedObjectContext) private var viewContext
+    var budget: BudgetEntity
 
     @FetchRequest(
         sortDescriptors: [NSSortDescriptor(keyPath: \ExpenseEntity.date, ascending: false)],
         animation: .default
     )
     private var expenses: FetchedResults<ExpenseEntity>
+    
 
     @State private var selectedCategory: String = "All"
     @State private var selectedDateFilter: String = "All"
@@ -25,17 +28,34 @@ struct ExpenseListView: View {
     
     @State private var selectedExpense: ExpenseEntity?
     
+    //Update hardcoded list to a functions that pulls the categories from the category budget entity
+    var allCategories: [String] {
+        let categories = expenses
+            .compactMap { $0.category?.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+            .removingDuplicates()
+        return ["All"] + categories
+    }
 
-    let allCategories = ["All", "Test1", "Test2", "Test3"]
+    //For testing
+    init(budget: BudgetEntity) {
+        self.budget = budget
+        print("ExpenseListView.init: budget:", budget, "categories:", budget.categoryBudgets?.count ?? 0)
+    }
+    
+    
     let dateFilters = ["All", "Today", "This Week", "This Month", "Custom"]
 
     var body: some View {
         NavigationStack {
+            
             ZStack {
                 Color.purple
                     .ignoresSafeArea()
 
                 VStack {
+                    Text("🟣 ExpenseListView loaded with \(expenses.count) total expenses")
+                                        .foregroundColor(.white)
                     //MARK: Filter controls
                     VStack(spacing: 10) {
                         Text("Category")
@@ -76,10 +96,16 @@ struct ExpenseListView: View {
                             VStack(alignment: .leading, spacing: 6) {
                                 HStack {
                                     Text(expense.category ?? "Unknown")
-                                        .font(.headline)
+                                        .foregroundColor((expense.category ?? "").isEmpty ? .red : .primary)
                                     Spacer()
-                                    Text("£\(expense.amount, specifier: "%.2f")")
-                                        .bold()
+                                    if expense.amount.isFinite && !expense.amount.isNaN {
+                                        Text("£\(expense.amount, specifier: "%.2f")")
+                                            .bold()
+                                    } else {
+                                        Text("£--")
+                                            .foregroundColor(.red)
+                                            .bold()
+                                    }
                                 }
                                 if let description = expense.expensedescription, !description.isEmpty {
                                     Text(description)
@@ -125,8 +151,9 @@ struct ExpenseListView: View {
                     
                     //MARK: Navigation link for editing an expense
                     .sheet(item: $selectedExpense) { expense in
-                        EditExpenseView(expense: expense)
-                    }
+                        
+                        EditExpenseView(expense: expense, budget: expense.categoryBudget?.budget)
+                    } //Updated the navigation to the edit expense, so it is pulling through the budget from the expense view model as well **NEED to update edit expense??**
                 }
             }
             //Add title to top of screen
@@ -137,14 +164,24 @@ struct ExpenseListView: View {
 
     //MARK: Filtering for the expenses
     func filteredExpenses() -> [ExpenseEntity] {
-        expenses.filter { expense in
-            var matchesCategory = true
-            var matchesDate = true
+        print("🔍 Filtering \(expenses.count) expenses...")
+            
+            return expenses.filter { expense in
+                guard expense.amount.isFinite && !expense.amount.isNaN else {
+                    print("❌ Skipped: Invalid amount for \(String(describing: expense.expensedescription))")
+                    return false }
+                
+                if expense.category == nil {
+                            print("🚫 Missing category on expense: \(expense)")
+                        }
 
-            // Category filtering
-            if selectedCategory != "All" {
-                matchesCategory = expense.category == selectedCategory
-            }
+                var matchesCategory = true
+                var matchesDate = true
+
+                if selectedCategory != "All" {
+                    matchesCategory = expense.category == selectedCategory
+                    print("📁 Checking category match: \(expense.category ?? "nil") == \(selectedCategory)")
+                }
 
             // Date filtering
             let calendar = Calendar.current
@@ -161,6 +198,9 @@ struct ExpenseListView: View {
                 default:
                     break
                 }
+            } else {
+                print("⚠️ Missing date on expense: \(String(describing: expense.expensedescription))")
+                matchesDate = false
             }
 
             return matchesCategory && matchesDate
@@ -178,13 +218,32 @@ struct ExpenseListView: View {
     }
 }
 
+extension Array where Element: Hashable {
+    func removingDuplicates() -> [Element] {
+        var seen = Set<Element>()
+        return filter { seen.insert($0).inserted }
+    }
+}
+
 struct ExpenseListView_Previews: PreviewProvider {
     static var previews: some View {
         
         let context = PersistenceController.preview.container.viewContext
         
-        NavigationView{
-            ExpenseListView().environment(\.managedObjectContext, context)
+        let budget = BudgetEntity(context: context)
+        budget.month = Date()
+
+        let cat1 = CategoryBudgetEntity(context: context)
+        cat1.category = "Food"
+        cat1.allocatedAmount = 200
+        cat1.budget = budget
+        
+        
+
+                budget.addToCategoryBudgets(cat1)
+        
+        return NavigationStack{
+            ExpenseListView(budget: budget).environment(\.managedObjectContext, context)
         }
         
         

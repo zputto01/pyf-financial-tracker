@@ -36,7 +36,11 @@ class BudgetViewModel: ObservableObject {
     }
 
     var funAllocation: Double {
-        remainingAfterSavingsAndRent * 0.25
+        remainingAfterSavingsAndRent * 0.15
+    }
+    
+    var MiscAllocation: Double {
+        remainingAfterSavingsAndRent * 0.1
     }
     
     var formattedBudgetMonth: String {
@@ -47,7 +51,7 @@ class BudgetViewModel: ObservableObject {
     
     
     //MARK: Method to save budget
-    func saveBudget(context: NSManagedObjectContext) {
+    func saveBudget(context: NSManagedObjectContext) -> BudgetEntity? {
         let newBudget = BudgetEntity(context: context)
         newBudget.budgetID = UUID()
         newBudget.monthlyIncome = monthlyIncome
@@ -65,7 +69,7 @@ class BudgetViewModel: ObservableObject {
             //Loop through each category and assign an amount - using switch/case - good for extensibility
             for category in categories {
                         guard let name = category.category?.lowercased() else { continue }
-
+                    
                     switch name {
                         case "food":
                             category.allocatedAmount = foodAllocation
@@ -73,6 +77,12 @@ class BudgetViewModel: ObservableObject {
                             category.allocatedAmount = funAllocation
                         case "travel":
                         category.allocatedAmount = travelAllocation
+                        case "rentMortgage":
+                        category.allocatedAmount = rentMortgage
+                        case "savings":
+                        category.allocatedAmount = savingsGoalAmount
+                        case "miscellaneous":
+                        category.allocatedAmount = MiscAllocation
                         default:
                             category.allocatedAmount = 0.0
                         }
@@ -83,9 +93,11 @@ class BudgetViewModel: ObservableObject {
             try validate()
             try context.save()
             print("Budget saved: Monthly income £\(monthlyIncome) with rent or mortgage £\(rentMortgage)")
+            return newBudget
             
         } catch {
             print("Failed to save budget")
+            return nil
         }
     }
     

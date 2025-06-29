@@ -20,10 +20,11 @@ struct DashboardView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                    
-                    //Pulls in reusable avatar message view and uses the avatar Message Manager to return message dependant on screen and screen information and context.
-                    AvatarMessageView(
-                        message: AvatarMessageManager.message(for: .dashboard(budget: budget))
-                    )
+                    //Pulls in reusable avatar message view and uses the avatar Message Manager to return message dependant on screen context and screen information and context.
+                    if let insights = viewModel.insights {
+                        let avatarMessage = AvatarMessageManager.message(for: .dashboard(insights: insights))
+                        AvatarMessageView(message: avatarMessage)
+                    }
                     
                     Text("Dashboard")
                         .font(.largeTitle)
@@ -101,6 +102,7 @@ struct DashboardView: View {
             .onAppear {
                 viewModel.loadDashboardData(context: viewContext)
                 viewModel.loadRecentExpenses(context: viewContext)
+                viewModel.insights = viewModel.generateInsights()
             }
             
             

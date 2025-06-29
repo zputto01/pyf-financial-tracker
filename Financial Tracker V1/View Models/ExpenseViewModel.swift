@@ -11,7 +11,6 @@ import CoreData
 
 class ExpenseViewModel: ObservableObject {
     @Published var amount: Double = 0.0
-    // START @Published var category: String = ""
     @Published var notes: String = ""
     @Published var date: Date = Date()
     @Published var expensedescription: String = ""
@@ -21,13 +20,23 @@ class ExpenseViewModel: ObservableObject {
     
     @Published var editingExpense: ExpenseEntity?
     @Published var budget: BudgetEntity?
+    
 
     //Loads the instance from edit expense and holds the state, mapping data in and out of core data. Updated to pull through category budgets and a budget.
-    init(expense: ExpenseEntity, budget: BudgetEntity) {
+    init(expense: ExpenseEntity?, budget: BudgetEntity?) {
         self.budget = budget
-        self.availableCategories = budget.categoryBudgets?.allObjects as? [CategoryBudgetEntity] ?? []
-        self.selectedCategory = expense.categoryBudget
-        load(from: expense)
+        
+        // Load category list from budget first
+        self.availableCategories = budget?.categoryBudgets?.allObjects as? [CategoryBudgetEntity] ?? []
+
+        if let expense = expense {
+            load(from: expense)
+            // This ensures category is in the available list even if budget mismatch
+            self.selectedCategory = expense.categoryBudget ?? availableCategories.first
+        } else {
+            // Fallback if expense is nil
+            self.selectedCategory = availableCategories.first
+        }
     }
     //Load the budget that has the relevant categories related to it
     init(budget: BudgetEntity) {
@@ -53,9 +62,23 @@ class ExpenseViewModel: ObservableObject {
         newExpense.expensedescription = expensedescription
         
         newExpense.category = selectedCategory.category
-        newExpense.categoryBudget = selectedCategory
+        let selectedCategoryID = selectedCategory.objectID
+
+        do {
+            let freshCategory = try context.existingObject(with: selectedCategoryID) as? CategoryBudgetEntity
+            newExpense.categoryBudget = freshCategory
+            newExpense.category = freshCategory?.category
+        } catch {
+            print("❌ Failed to fetch fresh category from context: \(error)")
+        }
+        
+        
         do {
             try validate()
+            print("Saving expense to category: \(selectedCategory.category ?? "nil")")
+            print("Context: \(context)")
+            print("SelectedCategory Context: \(selectedCategory.managedObjectContext ?? nil)")
+
             try context.save()
             print("Expense saved: £\(amount) in category \(selectedCategory)")
             
@@ -112,7 +135,9 @@ class ExpenseViewModel: ObservableObject {
     
     //MARK: Function to check if input is valid
     func isValid() -> Bool {
-        return amount > 0 && selectedCategory != nil && !expensedescription.isEmpty
+        return amount.isFinite && !amount.isNaN && amount > 0 &&
+                   selectedCategory != nil &&
+                   !expensedescription.trimmingCharacters(in: .whitespaces).isEmpty
     }
 
     //MARK: Validate check to throw exception

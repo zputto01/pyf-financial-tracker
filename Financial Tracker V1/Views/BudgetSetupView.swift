@@ -113,6 +113,7 @@ struct BudgetSetupView: View {
                         VStack {
                             Section(header: Text("Budget for \(viewModel.formattedBudgetMonth)")) {
                                 Chart {
+                                    
                                     SectorMark(
                                         angle: .value("Amount", viewModel.foodAllocation),
                                         innerRadius: .ratio(0.5)
@@ -226,7 +227,7 @@ struct BudgetSetupView: View {
     @ViewBuilder
     private func destinationView() -> some View {
         if let budget = savedBudget {
-            AddExpenseView(viewModel: ExpenseViewModel(budget: budget))
+            AddExpenseView(viewModel: ExpenseViewModel(budget: budget), budget: budget)
                 .environment(\.managedObjectContext, viewContext)
         } else {
             EmptyView()

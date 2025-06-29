@@ -37,6 +37,9 @@ class DashboardViewModel: ObservableObject {
     @Published var savingsAllocated: Double = 0.0
     @Published var savingsSpent: Double = 0.0
     
+    @Published var insights: DashboardInsights?
+
+    
     func loadDashboardData(context: NSManagedObjectContext) {
         
         //Get current month, so we know what months budget and expenses to display
@@ -141,6 +144,30 @@ class DashboardViewModel: ObservableObject {
             print("Failed to fetch recent expenses: \(error)")
             self.recentExpenses = []
         }
+    }
+    
+    //Function to generate insights into the budget vs actual spend for the Avatar Message View
+    func generateInsights() -> DashboardInsights {
+        var warnings: [String] = []
+        
+        for summary in categorySummaries {
+            if summary.spent > summary.allocated {
+                warnings.append("⚠️ You've overspent in \(summary.category).")
+            } else if summary.spent > 0.8 * summary.allocated {
+                warnings.append("Heads up — you're nearing the limit for \(summary.category). You have \(summary.remaining) left to spend!")
+            }
+        }
+        
+    
+        let savingsCategory = categorySummaries.first { $0.category.lowercased() == "savings" }
+        let savingsProgress = savingsCategory.map { min($0.spent / $0.allocated, 1.0) } ?? 0.0
+        
+        return DashboardInsights(
+            totalAllocated: totalAllocated,
+            totalSpent: totalSpent,
+            savingsProgress: savingsProgress,
+            categoryWarnings: warnings
+        )
     }
     
 }

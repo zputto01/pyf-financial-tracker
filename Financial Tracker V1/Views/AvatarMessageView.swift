@@ -9,6 +9,7 @@ import SwiftUI
 
 struct AvatarMessageView: View {
     
+    
     var avatarImageName: String = "avatar1" //When user model setup avatar to pull through
     var message: String = "Hi there! I'm your friendly budget avater. I'll help you budget for life."
     
@@ -40,6 +41,7 @@ struct AvatarMessageView: View {
 
 struct AvatarMessageView_Previews: PreviewProvider {
     static var previews: some View {
+    
         AvatarMessageView()
             .previewLayout(.sizeThatFits)
     }
