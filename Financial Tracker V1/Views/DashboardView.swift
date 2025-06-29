@@ -15,6 +15,8 @@ struct DashboardView: View {
     
     var budget: BudgetEntity
     
+    @State private var didLogMessage = false
+    
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -24,6 +26,14 @@ struct DashboardView: View {
                     if let insights = viewModel.insights {
                         let avatarMessage = AvatarMessageManager.message(for: .dashboard(insights: insights))
                         AvatarMessageView(message: avatarMessage)
+                        
+                        // Save to comms log
+                            .onAppear {
+                                        if !didLogMessage {
+                                            CommsLogger.log(message: avatarMessage, screen: "dashboard", context: viewContext)
+                                            didLogMessage = true
+                                        }
+                                    }
                     }
                     
                     Text("Dashboard")
