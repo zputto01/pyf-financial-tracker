@@ -16,7 +16,7 @@ class BudgetViewModel: ObservableObject {
     @Published var savingsGoalPercentage: Double = 10
     @Published var month: Date = Calendar.current.date(from: Calendar.current.dateComponents([.year, .month], from: Date())) ?? Date() //Only uses month and year from current date and sets it to the 1st of the month. This is so we only have a budget per month and avoid duplicates as all budgets start on 1st.
     
-
+    
     
     //MARK: Realtime display of category amounts - before saving budget.
     var savingsGoalAmount: Double {
@@ -28,19 +28,23 @@ class BudgetViewModel: ObservableObject {
     }
 
     var foodAllocation: Double {
-        remainingAfterSavingsAndRent * 0.5 //Need to take out hardcoded numbers 
+        return remainingAfterSavingsAndRent * 0.5 //Need to take out hardcoded numbers
     }
 
     var travelAllocation: Double {
-        remainingAfterSavingsAndRent * 0.25
+        return remainingAfterSavingsAndRent * 0.25
     }
 
     var funAllocation: Double {
-        remainingAfterSavingsAndRent * 0.15
+        return remainingAfterSavingsAndRent * 0.15
     }
     
     var MiscAllocation: Double {
-        remainingAfterSavingsAndRent * 0.1
+        return remainingAfterSavingsAndRent * 0.1
+    }
+    
+    var rentMortgageAllocation: Double {
+        return rentMortgage
     }
     
     var formattedBudgetMonth: String {
@@ -77,8 +81,8 @@ class BudgetViewModel: ObservableObject {
                             category.allocatedAmount = funAllocation
                         case "travel":
                         category.allocatedAmount = travelAllocation
-                        case "rentMortgage":
-                        category.allocatedAmount = rentMortgage
+                        case "rentmortgage":
+                        category.allocatedAmount = rentMortgageAllocation
                         case "savings":
                         category.allocatedAmount = savingsGoalAmount
                         case "miscellaneous":

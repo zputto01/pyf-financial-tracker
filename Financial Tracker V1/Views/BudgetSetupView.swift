@@ -11,14 +11,18 @@ import Charts
 
 struct BudgetSetupView: View {
     
+    @AppStorage("hasCompletedBudgetSetup") private var hasCompletedBudgetSetup: Bool = false
+
+    
     @Environment(\.managedObjectContext) private var viewContext
     @StateObject private var viewModel = BudgetViewModel()
     
-    @State private var navigateToAddExpenses = false
+        //@State private var navigateToAddExpenses = false
     @State private var showValidationAlert = false
     @State private var validationMessage = ""
     
     @State private var savedBudget: BudgetEntity? = nil
+    @State private var navigateToDashboard = false
     
     let columns = [
         GridItem(.flexible()),
@@ -180,7 +184,8 @@ struct BudgetSetupView: View {
                                 if let saved = viewModel.saveBudget(context: viewContext) {
                                     print("Budget saved: \(saved)")
                                     savedBudget = saved
-                                        navigateToAddExpenses = true
+                                    hasCompletedBudgetSetup = true
+                                    navigateToDashboard = true
                                     print("Navigation flag set to TRUE")
                                     } else {
                                         validationMessage = viewModel.getValidationMessage()
@@ -205,7 +210,7 @@ struct BudgetSetupView: View {
                             Spacer()
                                 }
                         NavigationLink(
-                            destination: destinationView(),isActive: $navigateToAddExpenses
+                            destination: destinationView(),isActive: $navigateToDashboard
                         ) {
                             EmptyView()
                         }
@@ -227,7 +232,7 @@ struct BudgetSetupView: View {
     @ViewBuilder
     private func destinationView() -> some View {
         if let budget = savedBudget {
-            AddExpenseView(viewModel: ExpenseViewModel(budget: budget), budget: budget)
+            DashboardView()
                 .environment(\.managedObjectContext, viewContext)
         } else {
             EmptyView()

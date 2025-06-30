@@ -13,8 +13,6 @@ struct DashboardView: View {
     @Environment(\.managedObjectContext) private var viewContext
     @StateObject private var viewModel = DashboardViewModel()
     
-    var budget: BudgetEntity
-    
     @State private var didLogMessage = false
     
     var body: some View {
@@ -42,7 +40,7 @@ struct DashboardView: View {
                     
                     
                     
-                    Text("Month: \(formattedMonth(budget.month))")
+                    Text("Month: June")
                         .font(.title3)
                     
                     Divider()
@@ -117,6 +115,7 @@ struct DashboardView: View {
             
             
             
+            
         }
     }
            //Format the date so it is just Month and Year
@@ -171,7 +170,7 @@ struct DashboardView_Previews: PreviewProvider {
         
         
 
-        return DashboardView(budget: sampleBudget)
+        return DashboardView()
             .environment(\.managedObjectContext, context)
     }
 }

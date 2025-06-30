@@ -9,20 +9,16 @@ import SwiftUI
 
 @main
 struct Financial_Tracker_V1App: App {
+    
+    
     let persistenceController = PersistenceController.shared
     
    
 
     var body: some Scene {
         WindowGroup {
-            //Make sure all view are part of navigation rather than putting them in to individual view
-            NavigationView {
-                WelcomeScreenView()
-                    .environment(\.managedObjectContext, persistenceController.container.viewContext)
-                    }
-                    .onAppear {
-                    CategoryCreator.createDefaultCategories(context:persistenceController.container.viewContext)
-                }
+            AppLaunchView()
+                        .environment(\.managedObjectContext, persistenceController.container.viewContext)
             
             
         }

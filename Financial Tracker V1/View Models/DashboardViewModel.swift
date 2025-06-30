@@ -38,21 +38,26 @@ class DashboardViewModel: ObservableObject {
     @Published var savingsSpent: Double = 0.0
     
     @Published var insights: DashboardInsights?
-
+    
     
     func loadDashboardData(context: NSManagedObjectContext) {
         
-        //Get current month, so we know what months budget and expenses to display
-        let currentMonth = Calendar.current.date(from: Calendar.current.dateComponents([.year, .month], from: Date()))!
-
-        //Queries core date for the budget that matches the current month above
-        let budgetRequest: NSFetchRequest<BudgetEntity> = BudgetEntity.fetchRequest()
+        
+        let calendar = Calendar.current
+      
         
         //Comparing month in budget with full date in expenses
-        let startOfMonth = Calendar.current.date(from: Calendar.current.dateComponents([.year, .month], from: Date()))!
-        let endOfMonth = Calendar.current.date(byAdding: DateComponents(month: 1, day: -1), to: startOfMonth)!
+        let startOfMonth = calendar.date(from: calendar.dateComponents([.year, .month], from: Date()))!
+        let endOfMonth = calendar.date(byAdding: DateComponents(month: 1, day: 0), to: startOfMonth)!
+        
+        print("Looking for budgets from \(startOfMonth) to \(endOfMonth)")
+        
+        
+        
+        //Queries core date for the budget that matches the current month above
+        let budgetRequest: NSFetchRequest<BudgetEntity> = BudgetEntity.fetchRequest()
 
-        budgetRequest.predicate = NSPredicate(format: "month >= %@ AND month <= %@", startOfMonth as NSDate, endOfMonth as NSDate)
+        budgetRequest.predicate = NSPredicate(format: "month >= %@ AND month < %@", startOfMonth as NSDate, endOfMonth as NSDate)
 
 
         do {
@@ -61,16 +66,22 @@ class DashboardViewModel: ObservableObject {
                 print("No budget found for current month.")
                 return
             }
+            
 
             
-            //Gets all category budgets for the current months budet
+            //Gets all category budgets for the current months budget
             let categories = budget.categoryBudgets?.allObjects as? [CategoryBudgetEntity] ?? []
+            
+            
+            
             
 
             //Gets all expenses related to that budget
             let expensesRequest: NSFetchRequest<ExpenseEntity> = ExpenseEntity.fetchRequest()
-            expensesRequest.predicate = NSPredicate(format: "budget == %@", budget)
+            expensesRequest.predicate = NSPredicate(format: "categoryBudget.budget == %@", budget)
             let expenses = try context.fetch(expensesRequest)
+            
+           
             
             
             //Get the savings category and amount saved against it
@@ -120,6 +131,8 @@ class DashboardViewModel: ObservableObject {
                 totalAllocated += allocated
                 totalSpent += spent
             }
+            
+            
             
             //Push data to UI
             self.chartData = chart
