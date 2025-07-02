@@ -9,12 +9,12 @@ import SwiftUI
 
 struct AddExpenseView: View {
     
-    @ObservedObject var viewModel: ExpenseViewModel
+    //@ObservedObject var viewModel: ExpenseViewModel
     
     @Environment(\.managedObjectContext) private var viewContext
-    //@StateObject private var viewModel = ExpenseViewModel()
+    @StateObject private var viewModel = ExpenseViewModel()
     
-    var budget: BudgetEntity
+   // var budget: BudgetEntity
     
     @State private var navigateToList = false
     @State private var showValidationAlert = false
@@ -73,7 +73,7 @@ struct AddExpenseView: View {
                                                 viewModel.selectedCategory = suggested
                                             }
                                         }
-                                Text("🙊 We'll suggest a category based on your description. Psst....you can still change it manually.")
+                                Text("We'll suggest a category based on your description. Psst....you can still change it manually.")
                                     .font(.footnote)
                                     .foregroundColor(.white)
                                     .padding(.horizontal)
@@ -115,7 +115,7 @@ struct AddExpenseView: View {
                         Button(action: {
                             if viewModel.isValid() {
                                 viewModel.saveExpense(context: viewContext)
-                                print("Navigating with budget:", budget, " – monthlyIncome:", budget.monthlyIncome)
+//                                print("Navigating with budget:", budget, " – monthlyIncome:", budget.monthlyIncome)
                                 navigateToList = true
                             } else {
                                 validationMessage = viewModel.getValidationMessage()
@@ -137,8 +137,8 @@ struct AddExpenseView: View {
                         }
                         .padding(.horizontal)
                         
-                        // Hidden NavigationLink to list
-                        NavigationLink(destination: ExpenseListView(budget: budget).environment(\.managedObjectContext, viewContext), isActive: $navigateToList) {
+                         //Hidden NavigationLink to list
+                        NavigationLink(destination: DashboardView().environment(\.managedObjectContext, viewContext), isActive: $navigateToList) {
                             EmptyView()
                         }
                         
@@ -151,10 +151,12 @@ struct AddExpenseView: View {
                 .onTapGesture {
                     hideKeyboard()
                 }
+                //COULD BE PROBLEMATIC
                 .onAppear {
-                    if let budget = viewModel.budget {
-                        viewModel.loadCategories(for: budget)
-                    }
+                    viewModel.loadLatestBudget(context: viewContext)
+//                    if let budget = viewModel.budget {
+//                        viewModel.loadCategories(for: budget)
+                    //}
                 }
             }
         }
@@ -186,7 +188,7 @@ struct AddExpenseView_Previews: PreviewProvider {
         budget.addToCategoryBudgets(food)
 
         return NavigationView {
-            AddExpenseView(viewModel: ExpenseViewModel(budget: budget), budget: budget)
+            AddExpenseView()
                 .environment(\.managedObjectContext, context)
         }
     }

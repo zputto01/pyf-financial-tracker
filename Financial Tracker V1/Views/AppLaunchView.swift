@@ -14,13 +14,13 @@ struct AppLaunchView: View {
     @AppStorage("hasCompletedBudgetSetup") private var hasCompletedBudgetSetup: Bool = false
     @Environment(\.managedObjectContext) private var viewContext
     
-    //Updated so when the app loads it runs the Budget replicator function to check if a new budget needs to be created.
+    //Updated so when the app loads it runs the Budget replicator function to check if a new budget needs to be created. Now calls Main tab view, rather than dashboard. Dashboard still first to load as it is the first in the menu tab.
     var body: some View {
         if hasCompletedBudgetSetup {
-                    DashboardView()
-                .onAppear {
-                    BudgetReplicator.copyLastBudgetIfNewMonth(context: viewContext)
-                }
+            MainTabView()
+                            .onAppear {
+                                BudgetReplicator.copyLastBudgetIfNewMonth(context: viewContext)
+                            }
                 } else {
                     WelcomeScreenView()
                         .onAppear {

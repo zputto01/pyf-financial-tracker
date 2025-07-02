@@ -22,29 +22,25 @@ class ExpenseViewModel: ObservableObject {
     @Published var budget: BudgetEntity?
     
 
-    //Loads the instance from edit expense and holds the state, mapping data in and out of core data. Updated to pull through category budgets and a budget.
-    init(expense: ExpenseEntity?, budget: BudgetEntity?) {
-        self.budget = budget
-        
-        // Load category list from budget first
-        self.availableCategories = budget?.categoryBudgets?.allObjects as? [CategoryBudgetEntity] ?? []
+    //MARK: Function to load the latest busdget, rather than pass a budget into the view model
+    func loadLatestBudget(context: NSManagedObjectContext) {
+            let fetchRequest: NSFetchRequest<BudgetEntity> = BudgetEntity.fetchRequest()
+            fetchRequest.sortDescriptors = [NSSortDescriptor(key: "month", ascending: false)]
+            fetchRequest.fetchLimit = 1
 
-        if let expense = expense {
-            load(from: expense)
-            // This ensures category is in the available list even if budget mismatch
-            self.selectedCategory = expense.categoryBudget ?? availableCategories.first
-        } else {
-            // Fallback if expense is nil
-            self.selectedCategory = availableCategories.first
+            do {
+                if let budget = try context.fetch(fetchRequest).first {
+                    self.budget = budget
+                    self.availableCategories = budget.categoryBudgets?.allObjects as? [CategoryBudgetEntity] ?? []
+                    self.selectedCategory = availableCategories.first
+                    print("Budget and categories loaded")
+                } else {
+                    print("No budget found")
+                }
+            } catch {
+                print("Failed to load budget: \(error)")
+            }
         }
-    }
-    //Load the budget that has the relevant categories related to it
-    init(budget: BudgetEntity) {
-            self.budget = budget
-            self.availableCategories = budget.categoryBudgets?.allObjects as? [CategoryBudgetEntity] ?? []
-            self.selectedCategory = availableCategories.first
-        }
-
     
     //MARK: Method to save expenses
     func saveExpense(context: NSManagedObjectContext) {
@@ -69,7 +65,7 @@ class ExpenseViewModel: ObservableObject {
             newExpense.categoryBudget = freshCategory
             newExpense.category = freshCategory?.category
         } catch {
-            print("❌ Failed to fetch fresh category from context: \(error)")
+            print("Failed to fetch fresh category from context: \(error)")
         }
         
         

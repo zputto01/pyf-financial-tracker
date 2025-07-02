@@ -17,7 +17,7 @@ struct EditExpenseView: View {
 
        // Initalises the the view model state with the existing instance of expense that is being edited, along with categorybudget and budget passing it onto the view model
     init(expense: ExpenseEntity, budget: BudgetEntity?) {
-        let viewModel = ExpenseViewModel(expense: expense, budget: budget)
+        let viewModel = ExpenseViewModel()
             _viewModel = StateObject(wrappedValue: viewModel)
     }
 
