@@ -38,6 +38,8 @@ class DashboardViewModel: ObservableObject {
     @Published var savingsSpent: Double = 0.0
     
     @Published var insights: DashboardInsights?
+    @Published var currentBudget: BudgetEntity?
+
     
     
     func loadDashboardData(context: NSManagedObjectContext) {
@@ -59,7 +61,15 @@ class DashboardViewModel: ObservableObject {
 
         budgetRequest.predicate = NSPredicate(format: "month >= %@ AND month < %@", startOfMonth as NSDate, endOfMonth as NSDate)
 
+        //Print to test how many budget entities created, to check Budget Replicator is working.
+        do {
+            let allBudgets: [BudgetEntity] = try context.fetch(BudgetEntity.fetchRequest())
+            print("Total budgets in Core Data: \(allBudgets.count)")
+        } catch {
+            print("Failed to count budgets: \(error)")
+        }
 
+        
         do {
             //Catches possible exception, if no current month has a matching budget
             guard let budget = try context.fetch(budgetRequest).first else {
@@ -139,6 +149,7 @@ class DashboardViewModel: ObservableObject {
             self.categorySummaries = summaries
             self.totalAllocated = totalAllocated
             self.totalSpent = totalSpent
+            self.currentBudget = budget
 
         } catch {
             print("Failed to load dashboard data: \(error)")

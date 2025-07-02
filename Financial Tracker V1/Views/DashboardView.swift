@@ -39,8 +39,8 @@ struct DashboardView: View {
                         .bold()
                     
                     
-                    
-                    Text("Month: June")
+                    //displays the month from the budget that is on the dashboard
+                    Text("Month: \(formattedMonth(viewModel.currentBudget?.month))")
                         .font(.title3)
                     
                     Divider()
