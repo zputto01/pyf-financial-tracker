@@ -10,7 +10,17 @@ import SwiftUI
 struct AvatarMessageView: View {
     
     
-    var avatarImageName: String = "avatar1" //When user model setup avatar to pull through
+    @FetchRequest(
+      entity: UserEntity.entity(),
+      sortDescriptors: [],
+      
+    ) private var users: FetchedResults<UserEntity>
+
+    private var user: UserEntity { users.first! }
+
+    private var avatarImageName: String {
+        user.avatar?.imageName ?? "avatar1"
+    }
     var message: String = "Hi there! I'm your friendly budget avater. I'll help you budget for life."
     
     var body: some View {

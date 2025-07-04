@@ -10,13 +10,30 @@ import CoreData
 
 struct AvatarView: View {
     
+
     @Environment(\.managedObjectContext) private var viewContext
     
-    let columns = [
-        GridItem(.flexible()),
-        GridItem(.flexible()),
-        GridItem(.flexible())
-    ]
+    // Fetch the single user; we know it exists because we just created it
+       @FetchRequest(
+         entity: UserEntity.entity(),
+         sortDescriptors: [],
+         //fetchLimit: 1
+       ) private var users: FetchedResults<UserEntity>
+
+       // Convenience unwrapped user
+       private var user: UserEntity { users.first! }
+    
+    // Fetch all AvatarEntity records alphabetically
+    @FetchRequest(
+            entity: AvatarEntity.entity(),
+            sortDescriptors: [NSSortDescriptor(keyPath: \AvatarEntity.displayName, ascending: true)]
+        ) private var avatars: FetchedResults<AvatarEntity>
+    
+    @State private var navigateNext = false
+    
+    private let columns = [GridItem(.adaptive(minimum: 80))]
+    
+    
     var body: some View {
         ScrollView{
             ZStack {
@@ -54,39 +71,44 @@ struct AvatarView: View {
                     }
                     .padding()
                     //MIDDLE
-                    VStack {
-                        Spacer()
-                            .frame(height: 0) // Shorter spacer pushes content up // Push content to vertical center
-                        
-                        
-                        Text("Select your Avatar")
-                        LazyVGrid(columns: columns, spacing: 20) {
-                            ForEach(1...6, id: \.self) { index in
-                                Image("avatar\(index)")
-                                    .resizable()
-                                    .cornerRadius(10)
-                                    .aspectRatio(contentMode: .fill)
-                                    .frame(width: 80, height: 120)
-                                    .shadow(radius: 5)
-                            }
-                        }
-                        Spacer()
-                            .frame(height: 20)
-                        Text("Your Avatar Personality")
-                        Text("Personality. Personality. Personality. Personality. Personality. Personality. Personality. Personality. Personality")
-                        
-                        
-                        Spacer() // Push content to vertical center
-                    }
+                    ScrollView {
+                                            LazyVGrid(columns: columns, spacing: 20) {
+                                                ForEach(avatars) { avatar in
+                                                    VStack {
+                                                        Image(avatar.imageName ?? "defaultAvatar")
+                                                            .resizable()
+                                                            .aspectRatio(contentMode: .fill)
+                                                            .frame(width: 80, height: 120)
+                                                            .clipShape(RoundedRectangle(cornerRadius: 10))
+                                                            .shadow(radius: 5)
+                                                            .overlay(
+                                                                RoundedRectangle(cornerRadius: 10)
+                                                                    .stroke(
+                                                                        user.avatar == avatar ? Color.blue : Color.clear,
+                                                                        lineWidth: 3
+                                                                    )
+                                                            )
+                                                        Text(avatar.displayName ?? "")
+                                                            .font(.caption)
+                                                            .foregroundColor(.white)
+                                                    }
+                                                    .onTapGesture {
+                                                        user.avatar = avatar
+                                                        saveContext()
+                                                    }
+                                                }
+                                            }
+                                            .padding(.horizontal)
+                                        }
                     .padding()
                     VStack {
                         HStack{
-                            Button(action: {
+                            Button("Random Selection") {
                                 
-                                print("Button tapped!")//Action goes here
-                                
-                            }) {
-                                Text("Random selection")
+                                if let random = avatars.randomElement() {
+                                    user.avatar = random
+                                    saveContext()}
+                            }
                                     .font(.headline)
                                     .padding()
                                     .frame(maxWidth: .infinity)
@@ -96,32 +118,45 @@ struct AvatarView: View {
                             }
                             .padding(.horizontal)
                             
-                            Button(action: {
+                            Button("Confirm and Continue"){
                                 
-                                print("Button tapped!")
-                                //Action goes here
+                                navigateNext = true
                                 
-                            }) {
-                                NavigationLink(destination: BudgetSetupView().environment(\.managedObjectContext, viewContext)) {
-                                    Text("Confirm & Continue")
+                            }
+                            .disabled(user.avatar == nil)
                                         .font(.headline)
                                         .padding()
                                         .frame(maxWidth: .infinity)
                                         .background(Color(red: 75/255, green: 0/255, blue: 130/255)) // Dark purple
                                         .foregroundColor(.white)
                                         .cornerRadius(10)
-                                }
+                                
                             }
                             .padding(.horizontal)
+                    NavigationLink(
+                                            destination: BudgetSetupView()
+                                                .environment(\.managedObjectContext, viewContext),
+                                            isActive: $navigateNext
+                                        ) {
+                                            EmptyView()
+                                        }
+                                        .hidden()
                         }
                         
                     }
-                    .padding()
+                    
                 }
+                    .onAppear {
+                    AvatarCreator.creator(in: viewContext)
             }
         }
+    private func saveContext() {
+            do { try viewContext.save() }
+            catch { print("Error saving avatar selection: \(error)") }
+        }
+    
     }
-}
+
     
 
 
@@ -129,9 +164,15 @@ struct AvatarView_Previews: PreviewProvider {
     static var previews: some View {
         
         let context = PersistenceController.preview.container.viewContext
+        let previewUser = UserEntity(context: context)
+                previewUser.id = UUID()
+                previewUser.name = "Preview User"
+                previewUser.selectedGoal = UserGoal.saveMore.rawValue
+                previewUser.termsAccepted = true
+                previewUser.termsAcceptedAt = Date()
+                try? context.save()
         
-        
-        NavigationView {
+        return NavigationView {
             AvatarView().environment(\.managedObjectContext, context)
         }
     }
