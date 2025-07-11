@@ -1,0 +1,246 @@
+//
+//  ChallengeListView.swift
+//  Financial Tracker V1
+//
+//  Created by Zackary Puttock on 04/07/2025.
+//
+
+import SwiftUI
+import CoreData
+
+//MARK: Main challenge view where challenges are displayed that can be selected and edited and where active challenges are listed. Will look to have rewards listed on this page
+struct ChallengeListView: View {
+    @Environment(\.managedObjectContext) private var viewContext
+
+    // Fetch the current user - just one per app
+    @FetchRequest(
+        entity: UserEntity.entity(),
+        sortDescriptors: [],
+    ) private var users: FetchedResults<UserEntity>
+    private var user: UserEntity { users.first! }
+
+    // Fetch the most recent budget for default values for spending and savings
+    @FetchRequest(
+        entity: BudgetEntity.entity(),
+        sortDescriptors: [NSSortDescriptor(keyPath: \BudgetEntity.month, ascending: false)],
+    
+    )
+    private var budgets: FetchedResults<BudgetEntity>
+    private var budget: BudgetEntity? { budgets.last }
+
+    // Fetch all available challenges
+    @FetchRequest(
+        entity: ChallengeEntity.entity(),
+        sortDescriptors: [NSSortDescriptor(keyPath: \ChallengeEntity.startDate, ascending: true)]
+    )
+    private var allChallenges: FetchedResults<ChallengeEntity>
+
+    // Fetch the users active and incomplete challenges
+    private var activeChallenges: [ChallengeEntity] {
+        allChallenges.filter { $0.user == user && !$0.isCompleted }
+    }
+
+    // State for selecting a new challenge type and editig the challenge parameters
+    @State private var selectedType: ChallengeType? = nil
+    @State private var showCreateSheet = false
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 16) {
+                Text("Your Challenges")
+                    .font(.headline)
+                // Horizontal card picker for challenge types, uses challege type card view and new challenge form views
+                if let budget = budget {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 16) {
+                            ForEach(ChallengeType.allCases, id: \.self) { type in
+                                ChallengeTypeCardView(
+                                    type: type,
+                                    defaultValueText: defaultText(for: type),
+                                    isSelected: selectedType == type
+                                ) {
+                                    selectedType = type
+                                    showCreateSheet = true
+                                }
+                            }
+                        }
+                        .padding(.horizontal)
+                    }
+                    .frame(height: 140)
+                }
+                
+                // Active challenges listed
+                List {
+                    Section(header: Text("Active Challenges")) {
+                        ForEach(activeChallenges) { challenge in
+                            ChallengeRowView(challenge: challenge)
+                        }
+                    }
+                }
+                .listStyle(.insetGrouped)
+                .navigationTitle("Challenges")
+            }
+            
+            //The sheet that is shown when a user selects a new challenge type using the new challenge form view
+            .sheet(isPresented: $showCreateSheet) {
+                if let type = selectedType, let budget = budget {
+                    NewChallengeForm(
+                        type: type,
+                        budget: budget,
+                        onCreate: { params in
+                            switch type {
+                            case .quiz:
+                                ChallengeCreator.createQuizChallenge(
+                                    questionCount: params.intGoal,
+                                    in: viewContext,
+                                    for: user
+                                    
+                                )
+                            case .spending:
+                                ChallengeCreator.createSpendingChallenge(
+                                    targetAmount: params.doubleGoal,
+                                    category: params.category,
+                                    in: viewContext,
+                                    for: user
+                                )
+                            case .saving:
+                                ChallengeCreator.createSavingChallenge(
+                                    targetAmount: budget.monthlyIncome * (Double(budget.savingsGoalPercentage) / 100),
+                                    in: viewContext,
+                                    for: user
+                                )
+                            }
+                            showCreateSheet = false
+                            
+                            
+                        }
+                    )
+                    .environment(\.managedObjectContext, viewContext)
+                }
+            }
+            
+        }
+        // Recalcuate challenge amounts when sheet loads
+        .onAppear {
+            recalcAllChallenges()
+            print("Active challenges count:", activeChallenges.count)
+        }
+        // Recalculate challenge when sheet closes
+        .onChange(of: showCreateSheet) { newValue in
+            if !newValue {
+                recalcAllChallenges()
+            }
+            
+            
+            
+        }
+    }
+    //MARK: Generates default text for each challenge type card
+    private func defaultText(for type: ChallengeType) -> String {
+        guard let budget = budget else { return "" }
+        switch type {
+            case .quiz:
+            return "Answer up to 10 questions"
+        case .spending:
+            return "Pick a category"
+        case .saving:
+            let categories = (budget.categoryBudgets?.allObjects as? [CategoryBudgetEntity]) ?? []
+            let savedAlloc = categories
+            .first { $0.category?.lowercased() == "savings" }?
+            .allocatedAmount ?? 0
+            return "Save £\(Int(savedAlloc))"
+        }
+    }
+    
+        //MARK: - Challenges are Recalculated for expenses and savings
+        private func recalcAllChallenges() {
+            guard let budget = budget else { return }
+            for ch in activeChallenges {
+                
+                // unwrap challenge dates
+                guard let start = ch.startDate, let end = ch.endDate else { continue }
+                switch ch.typeEnum {
+                    
+                case .spending:
+                    let req: NSFetchRequest<ExpenseEntity> = ExpenseEntity.fetchRequest()
+                    guard let start = ch.startDate, let end = ch.endDate else { continue }
+                    req.predicate = NSPredicate(
+                        format: "category == %@ AND date >= %@ AND date <= %@ AND categoryBudget.budget == %@",
+                        ch.targetCategory ?? "", start as NSDate, end as NSDate, budget
+                    )
+                    let spent = (try? viewContext.fetch(req))?.reduce(0) { $0 + $1.amount } ?? 0
+                    ch.currentValue = spent
+                    
+                    //Mark complete if under spend in time period
+                    if Date() >= ch.endDate! && spent <= ch.goalAmount {
+                            ch.isCompleted = true
+                            ch.rewardUnlock = true
+                        }
+
+                case .saving:
+                    let req: NSFetchRequest<ExpenseEntity> = ExpenseEntity.fetchRequest()
+                    guard let start = ch.startDate, let end = ch.endDate else { continue }
+                    req.predicate = NSPredicate(
+                      format: "category.lowercaseString == \"savings\" AND categoryBudget.budget == %@ AND date >= %@ AND date <= %@",
+                      budget,
+                      start as NSDate,
+                      end   as NSDate
+                    )
+                    let saved = (try? viewContext.fetch(req))?.reduce(0) { $0 + $1.amount } ?? 0
+                    ch.currentValue = saved
+                    
+                    //Mark complete if savings is equals or is more
+                    if Date() >= ch.endDate! && saved >= ch.goalAmount {
+                            ch.isCompleted = true
+                            ch.rewardUnlock = true
+                        }
+
+                case .quiz:
+                    // quiz progress to be driven seperately
+                    break
+                }
+                
+                
+            }
+            if viewContext.hasChanges {
+                try? viewContext.save()
+            }
+        }
+}
+
+// MARK: - Preview
+struct ChallengeListView_DebugPreviews: PreviewProvider {
+    static var previews: some View {
+        let context = PersistenceController.preview.container.viewContext
+
+        // Create mock user
+        let user = UserEntity(context: context)
+        user.id = UUID()
+        user.name = "Test User"
+
+        // Create mock budget
+        let budget = BudgetEntity(context: context)
+        budget.budgetID = UUID()
+        budget.month = Date()
+        budget.monthlyIncome = 2000
+        budget.savingsGoalPercentage = 10
+        
+
+        // Create a mock challenge
+        let challenge = ChallengeEntity(context: context)
+        challenge.id = UUID()
+        challenge.type = ChallengeType.spending.rawValue
+        challenge.goalAmount = 100
+        challenge.currentValue = 50
+        challenge.challengeDescription = "Spend under £100 in Food"
+        challenge.startDate = Date()
+        challenge.endDate = Calendar.current.date(byAdding: .day, value: 30, to: Date())
+        challenge.isCompleted = false
+        challenge.user = user
+        challenge.targetCategory = "Food"
+
+        return ChallengeListView()
+            .environment(\.managedObjectContext, context)
+    }
+}
+

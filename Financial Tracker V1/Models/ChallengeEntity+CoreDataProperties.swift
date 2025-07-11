@@ -25,6 +25,7 @@ extension ChallengeEntity {
     @NSManaged public var endDate: Date?
     @NSManaged public var isCompleted: Bool
     @NSManaged public var rewardUnlock: Bool
+    @NSManaged public var targetCategory: String?
     @NSManaged public var reward: RewardEntity?
     @NSManaged public var user: UserEntity?
 

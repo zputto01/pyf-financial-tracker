@@ -10,7 +10,7 @@ import Foundation
 import CoreData
 
 extension UserEntity {
-    /// Creates and returns a new UserEntity in the given context.
+    // Creates and returns a new UserEntity in the given context.
     static func create(in context: NSManagedObjectContext,
                        name: String,
                        goal: UserGoal,

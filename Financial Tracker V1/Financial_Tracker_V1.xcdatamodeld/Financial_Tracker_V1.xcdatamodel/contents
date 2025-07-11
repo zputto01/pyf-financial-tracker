@@ -31,6 +31,7 @@
         <attribute name="isCompleted" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
         <attribute name="rewardUnlock" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
         <attribute name="startDate" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="targetCategory" optional="YES" attributeType="String"/>
         <attribute name="type" attributeType="String" defaultValueString="&quot;quiz&quot;"/>
         <relationship name="reward" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="RewardEntity" inverseName="challenge" inverseEntity="RewardEntity"/>
         <relationship name="user" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="UserEntity" inverseName="challenges" inverseEntity="UserEntity"/>

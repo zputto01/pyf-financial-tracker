@@ -6,13 +6,6 @@
 	objectVersion = 77;
 	objects = {
 
-/* Begin PBXBuildFile section */
-		41E3260C2E17CFEB001A6406 /* UserEntity+CoreDataProperties.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41E3260B2E17CFEB001A6406 /* UserEntity+CoreDataProperties.swift */; };
-		41E3260D2E17CFEB001A6406 /* BudgetEntity+CoreDataClass.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41E326082E17CFEB001A6406 /* BudgetEntity+CoreDataClass.swift */; };
-		41E3260E2E17CFEB001A6406 /* BudgetEntity+CoreDataProperties.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41E326092E17CFEB001A6406 /* BudgetEntity+CoreDataProperties.swift */; };
-		41E3260F2E17CFEB001A6406 /* UserEntity+CoreDataClass.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41E3260A2E17CFEB001A6406 /* UserEntity+CoreDataClass.swift */; };
-/* End PBXBuildFile section */
-
 /* Begin PBXContainerItemProxy section */
 		4154BC7C2DD9D239007C1076 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -34,10 +27,6 @@
 		4154BC692DD9D238007C1076 /* Financial Tracker V1.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Financial Tracker V1.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		4154BC7B2DD9D239007C1076 /* Financial Tracker V1Tests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Financial Tracker V1Tests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 		4154BC852DD9D239007C1076 /* Financial Tracker V1UITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Financial Tracker V1UITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
-		41E326082E17CFEB001A6406 /* BudgetEntity+CoreDataClass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BudgetEntity+CoreDataClass.swift"; sourceTree = "<group>"; };
-		41E326092E17CFEB001A6406 /* BudgetEntity+CoreDataProperties.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BudgetEntity+CoreDataProperties.swift"; sourceTree = "<group>"; };
-		41E3260A2E17CFEB001A6406 /* UserEntity+CoreDataClass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UserEntity+CoreDataClass.swift"; sourceTree = "<group>"; };
-		41E3260B2E17CFEB001A6406 /* UserEntity+CoreDataProperties.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UserEntity+CoreDataProperties.swift"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -86,10 +75,6 @@
 		4154BC602DD9D238007C1076 = {
 			isa = PBXGroup;
 			children = (
-				41E326082E17CFEB001A6406 /* BudgetEntity+CoreDataClass.swift */,
-				41E326092E17CFEB001A6406 /* BudgetEntity+CoreDataProperties.swift */,
-				41E3260A2E17CFEB001A6406 /* UserEntity+CoreDataClass.swift */,
-				41E3260B2E17CFEB001A6406 /* UserEntity+CoreDataProperties.swift */,
 				4154BC6B2DD9D238007C1076 /* Financial Tracker V1 */,
 				4154BC7E2DD9D239007C1076 /* Financial Tracker V1Tests */,
 				4154BC882DD9D239007C1076 /* Financial Tracker V1UITests */,
@@ -251,10 +236,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				41E3260C2E17CFEB001A6406 /* UserEntity+CoreDataProperties.swift in Sources */,
-				41E3260D2E17CFEB001A6406 /* BudgetEntity+CoreDataClass.swift in Sources */,
-				41E3260E2E17CFEB001A6406 /* BudgetEntity+CoreDataProperties.swift in Sources */,
-				41E3260F2E17CFEB001A6406 /* UserEntity+CoreDataClass.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

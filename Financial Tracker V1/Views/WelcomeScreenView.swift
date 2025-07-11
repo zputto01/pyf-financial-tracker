@@ -79,10 +79,11 @@ struct WelcomeScreenView: View {
                         Text("What is goal?")
                             .font(.headline)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                        //This GoalOptionRowView - can be extracted into a subview and then pasted into its own view file to clean the code. SFT - todo V2 - 11m
+                        //This GoalOptionRowView - extracted into subview which is updated with goals
                         GoalOptionRowView(selectedGoal: $selectedGoal)
                         
                         
+                        //Changed to toggle instead of check box better for boolean values
                         Toggle("I agree to the terms and conditions", isOn: $hasAcceptedTerms)
                             .padding(.horizontal)
                         

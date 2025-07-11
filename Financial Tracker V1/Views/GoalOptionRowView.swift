@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-//This GoalOptionRowView - can be extracted into a subview and then pasted into its own view file to clean the code. SFT - todo V2 - 11m
+//This GoalOptionRowView - using enums for selection of goals
 
 enum UserGoal: String, CaseIterable, Identifiable {
     case none = "none"
