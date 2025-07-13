@@ -53,6 +53,10 @@ struct ChallengeListView: View {
     // State for selecting a new challenge type and editig the challenge parameters
     @State private var selectedType: ChallengeType? = nil
     @State private var showCreateSheet = false
+    
+    // State for selectiong a new quiz question
+    @State private var selectedQuizChallenge: ChallengeEntity? = nil
+    @State private var showQuiz = false
 
     var body: some View {
         NavigationStack {
@@ -79,11 +83,16 @@ struct ChallengeListView: View {
                     .frame(height: 140)
                 }
                 
-                // Active challenges listed
+                // Active challenges listed - allows for continue button for quiz to move onto the quiz
                 List {
                     Section(header: Text("Active Challenges")) {
                         ForEach(activeChallenges) { challenge in
-                            ChallengeRowView(challenge: challenge)
+                            ChallengeRowView(challenge: challenge) {
+                                if challenge.typeEnum == .quiz {
+                                    selectedQuizChallenge = challenge
+                                    showQuiz = true
+                                }
+                            }
                         }
                     }
                 }
@@ -117,6 +126,11 @@ struct ChallengeListView: View {
                     }
                 }
             }
+            .navigationDestination(isPresented: $showQuiz) {
+                    if let quizChallenge = selectedQuizChallenge {
+                        QuizView(challenge: quizChallenge)
+                    }
+                }
             
             //The sheet that is shown when a user selects a new challenge type using the new challenge form view
             .sheet(isPresented: $showCreateSheet) {
@@ -167,8 +181,6 @@ struct ChallengeListView: View {
             if !newValue {
                 recalcAllChallenges()
             }
-            
-            
             
         }
     }
