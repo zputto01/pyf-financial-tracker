@@ -106,7 +106,7 @@ struct ChallengeRowView: View {
 
         if total >= challenge.goalAmount {
             challenge.isCompleted = true
-            challenge.rewardUnlock = true
+            RewardEntity.assignReward(to: challenge, in: viewContext)
         }
 
         if viewContext.hasChanges {

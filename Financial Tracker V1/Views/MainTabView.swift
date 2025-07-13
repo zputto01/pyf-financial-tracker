@@ -27,7 +27,7 @@ struct MainTabView: View {
                         .tabItem {
                                         Label("Spending", systemImage: "list.bullet.rectangle")
                                     }
-                    ChallengeListView()
+            ChallengeListView()
                             .tabItem {
                                 Label("Challenges", systemImage: "trophy.fill")
                             }

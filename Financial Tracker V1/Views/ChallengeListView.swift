@@ -8,7 +8,7 @@
 import SwiftUI
 import CoreData
 
-//MARK: Main challenge view where challenges are displayed that can be selected and edited and where active challenges are listed. Will look to have rewards listed on this page
+//Main challenge view where challenges are displayed that can be selected and edited and where active challenges are listed. Will look to have rewards listed on this page
 struct ChallengeListView: View {
     @Environment(\.managedObjectContext) private var viewContext
 
@@ -38,6 +38,16 @@ struct ChallengeListView: View {
     // Fetch the users active and incomplete challenges
     private var activeChallenges: [ChallengeEntity] {
         allChallenges.filter { $0.user == user && !$0.isCompleted }
+    }
+    
+    //Fetch current rewards for user that are unlocked
+    @FetchRequest(
+        entity: RewardEntity.entity(),
+        sortDescriptors: [NSSortDescriptor(keyPath: \RewardEntity.unlockDate, ascending: false)]
+    ) private var allRewards: FetchedResults<RewardEntity>
+
+    private var unlockedRewards: [RewardEntity] {
+        allRewards.filter { $0.user == user && $0.unlocked }
     }
 
     // State for selecting a new challenge type and editig the challenge parameters
@@ -79,6 +89,33 @@ struct ChallengeListView: View {
                 }
                 .listStyle(.insetGrouped)
                 .navigationTitle("Challenges")
+                
+                //Add in unlocked rewards list, showing oall rewards that have been unlocked over all time.
+                Section(header: Text("Unlocked Rewards").font(.headline)) {
+                    if unlockedRewards.isEmpty {
+                        Text("No rewards yet – complete a challenge!").foregroundColor(.secondary)
+                    } else {
+                        ForEach(unlockedRewards) { reward in
+                            HStack(spacing: 12) {
+                                Image(systemName: reward.imageName ?? "star.fill")
+                                    .foregroundColor(.yellow)
+                                    .font(.title2)
+                                VStack(alignment: .leading) {
+                                    Text(reward.name ?? "Reward")
+                                        .font(.headline)
+                                    Text(reward.rewardDesc ?? "")
+                                        .font(.caption)
+                                        .foregroundColor(.secondary)
+                                }
+                                Spacer()
+                                Text(reward.unlockDate?.formatted(date: .abbreviated, time: .omitted) ?? "")
+                                    .font(.caption2)
+                                    .foregroundColor(.gray)
+                            }
+                            .padding(.vertical, 4)
+                        }
+                    }
+                }
             }
             
             //The sheet that is shown when a user selects a new challenge type using the new challenge form view
@@ -171,11 +208,13 @@ struct ChallengeListView: View {
                     let spent = (try? viewContext.fetch(req))?.reduce(0) { $0 + $1.amount } ?? 0
                     ch.currentValue = spent
                     
-                    //Mark complete if under spend in time period
-                    if Date() >= ch.endDate! && spent <= ch.goalAmount {
-                            ch.isCompleted = true
-                            ch.rewardUnlock = true
+                    //Updated for completion of challenge to create reward if challenge comes to end of the challenge date and spending is under or equal to target.
+                    if Date() >= ch.endDate! {
+                        ch.isCompleted = true
+                        if spent <= ch.goalAmount {
+                            RewardEntity.assignReward(to: ch, in: viewContext)
                         }
+                    }
 
                 case .saving:
                     let req: NSFetchRequest<ExpenseEntity> = ExpenseEntity.fetchRequest()
@@ -189,11 +228,13 @@ struct ChallengeListView: View {
                     let saved = (try? viewContext.fetch(req))?.reduce(0) { $0 + $1.amount } ?? 0
                     ch.currentValue = saved
                     
-                    //Mark complete if savings is equals or is more
-                    if Date() >= ch.endDate! && saved >= ch.goalAmount {
-                            ch.isCompleted = true
-                            ch.rewardUnlock = true
+                    //Updated for completion of challenge to create reward if challenge comes to end of the challenge date and savings is equal or above the target.
+                    if Date() >= ch.endDate! {
+                        ch.isCompleted = true
+                        if saved >= ch.goalAmount {
+                            RewardEntity.assignReward(to: ch, in: viewContext)
                         }
+                    }
 
                 case .quiz:
                     // quiz progress to be driven seperately
@@ -238,6 +279,21 @@ struct ChallengeListView_DebugPreviews: PreviewProvider {
         challenge.isCompleted = false
         challenge.user = user
         challenge.targetCategory = "Food"
+        
+        // Create mock reward
+                let reward = RewardEntity(context: context)
+                reward.id = UUID()
+                reward.name = "Spending Star"
+                reward.rewardDesc = "You completed a spending challenge!"
+                reward.imageName = "star.fill"
+                reward.unlockDate = Date()
+                reward.unlocked = true
+                reward.challenge = challenge
+                reward.user = user
+
+                challenge.reward = reward
+
+                try? context.save()
 
         return ChallengeListView()
             .environment(\.managedObjectContext, context)

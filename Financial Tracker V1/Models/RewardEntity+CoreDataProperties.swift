@@ -28,6 +28,4 @@ extension RewardEntity {
 
 }
 
-extension RewardEntity : Identifiable {
 
-}
