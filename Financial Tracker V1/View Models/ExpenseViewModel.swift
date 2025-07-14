@@ -21,6 +21,8 @@ class ExpenseViewModel: ObservableObject {
     @Published var editingExpense: ExpenseEntity?
     @Published var budget: BudgetEntity?
     
+    
+    
 
     //MARK: Function to load the latest busdget, rather than pass a budget into the view model
     func loadLatestBudget(context: NSManagedObjectContext) {
@@ -41,6 +43,8 @@ class ExpenseViewModel: ObservableObject {
                 print("Failed to load budget: \(error)")
             }
         }
+    
+    
     
     //MARK: Method to save expenses
     func saveExpense(context: NSManagedObjectContext) {
@@ -94,17 +98,8 @@ class ExpenseViewModel: ObservableObject {
         }
     }
     
-    //MARK: Two Methods to help edit expense
-    
-    //Loads the correct expense that is being edited
-    func load(from expense: ExpenseEntity) {
-        self.editingExpense = expense
-        self.amount = expense.amount
-        self.selectedCategory = expense.categoryBudget
-        self.notes = expense.notes ?? ""
-        self.date = expense.date ?? Date()
-        self.expensedescription = expense.expensedescription ?? ""
-    }
+    //MARK: One Method to help edit expense
+
 
     //Updates the expense that has been loaded and saves over the existing expense
     func updateExpense(context: NSManagedObjectContext) {

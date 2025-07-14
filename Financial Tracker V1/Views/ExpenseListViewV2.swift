@@ -1,0 +1,230 @@
+//
+//  ExpenseListViewV2.swift
+//  Financial Tracker V1
+//
+//  Created by Zackary Puttock on 14/07/2025.
+//
+
+import SwiftUI
+import CoreData
+
+struct ExpenseListViewV2: View {
+    @Environment(\.managedObjectContext) private var viewContext
+
+    //List of all budgets from core data
+    @State private var allBudgets: [BudgetEntity] = []
+    
+    //Take the selected budget for filtering of data
+    @State private var selectedBudget: BudgetEntity?
+
+    //Selected category for filtering including an All option
+    @State private var selectedCategory: String = "All"
+    
+    //Tracking for when an expense will be edited
+    @State private var selectedExpense: ExpenseEntity?
+    
+    //Boolean to track if expese has been edited for list refresh
+    @State private var shouldRefresh: Bool = false
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 20) {
+                Text("Spending breakdown")
+                    .font(.title)
+                    .bold()
+
+                // MARK: Budget Picker - to select month of the budget
+                Picker("Select Month", selection: $selectedBudget) {
+                    ForEach(allBudgets, id: \.self) { budget in
+                        Text(budget.month?.formatted(.dateTime.month().year()) ?? "Unknown")
+                            .tag(budget as BudgetEntity?)
+                    }
+                }
+                .pickerStyle(MenuPickerStyle())
+                .padding()
+                .background(Color.white)
+                .cornerRadius(8)
+
+                // MARK: Category Picker - to filter expenses in the selected budget
+                if let categories = loadCategories(from: selectedBudget), !categories.isEmpty {
+                    Picker("Category", selection: $selectedCategory) {
+                        Text("All").tag("All")
+                        ForEach(categories, id: \.self) { cat in
+                            Text(cat).tag(cat)
+                        }
+                    }
+                    .pickerStyle(SegmentedPickerStyle())
+                    .padding()
+                }
+
+                Divider()
+
+                // MARK: Expenses List
+                if let filteredExpenses = filteredExpenses(from: selectedBudget, for: selectedCategory), !filteredExpenses.isEmpty {
+                    List {
+                        ForEach(filteredExpenses, id: \.objectID) { expense in
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(expense.category ?? "Unknown")
+                                    .bold()
+                                Text("£\(expense.amount, specifier: "%.2f")")
+                                if let desc = expense.expensedescription {
+                                    Text(desc).italic()
+                                }
+                                if let date = expense.date {
+                                    Text(date, style: .date)
+                                        .font(.caption)
+                                        .foregroundColor(.gray)
+                                }
+                            }
+                            .padding(.vertical, 4)
+                            
+                            //MARK: Swipe actions for editing and deleting expenses
+                            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                                Button {
+                                    selectedExpense = expense
+                                } label: {
+                                    Label("Edit", systemImage: "pencil")
+                                }
+                                .tint(.blue)
+
+                                Button(role: .destructive) {
+                                    delete(expense: expense)
+                                } label: {
+                                    Label("Delete", systemImage: "trash")
+                                }
+                            }
+                        }
+                    }.id(shouldRefresh)
+                } else {
+                    Text("No expenses found.")
+                        .foregroundColor(.gray)
+                }
+
+                Spacer()
+            }
+            .padding()
+            .onAppear {
+                loadBudgets()
+            }
+            .navigationTitle("My Expenses")
+            //MARK: Sheet loads for editing expense - moves onto edit expense view
+            .sheet(item: $selectedExpense) { expense in
+                EditExpenseView(expense: expense, budget: selectedBudget)
+            }
+            //If expense edited updates when the list reloads
+            .onChange(of: selectedExpense) { newValue in
+                if newValue == nil {
+                    shouldRefresh.toggle()
+                }
+            }
+        }
+    }
+
+    // MARK: Load Budgets
+    private func loadBudgets() {
+        let request: NSFetchRequest<BudgetEntity> = BudgetEntity.fetchRequest()
+        request.sortDescriptors = [NSSortDescriptor(key: "month", ascending: false)]
+        do {
+            allBudgets = try viewContext.fetch(request)
+            if selectedBudget == nil {
+                selectedBudget = allBudgets.first
+            }
+        } catch {
+            print("Failed to fetch budgets: \(error.localizedDescription)")
+        }
+    }
+
+    // MARK: Load Categories from the selected budgets
+    private func loadCategories(from budget: BudgetEntity?) -> [String]? {
+        guard
+            let raw = budget?.categoryBudgets,
+            let categoryBudgets = raw as? Set<CategoryBudgetEntity>
+        else {
+            return nil
+        }
+
+        return categoryBudgets
+            .compactMap { $0.category?.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+            .sorted()
+    }
+
+    // MARK: Filter Expenses by budget and then the selected category
+    private func filteredExpenses(from budget: BudgetEntity?, for category: String) -> [ExpenseEntity]? {
+        guard
+            let raw = budget?.categoryBudgets,
+            let categoryBudgets = raw as? Set<CategoryBudgetEntity>
+        else {
+            return nil
+        }
+
+        var collected: [ExpenseEntity] = []
+
+        for cat in categoryBudgets {
+            guard let catName = cat.category else { continue }
+            if category == "All" || catName == category {
+                if let expenses = cat.expenses as? Set<ExpenseEntity> {
+                    collected.append(contentsOf: expenses)
+                }
+            }
+        }
+
+        return collected.sorted(by: { ($0.date ?? Date()) > ($1.date ?? Date()) })
+    }
+
+    // MARK: Delete expenses
+    private func delete(expense: ExpenseEntity) {
+        viewContext.delete(expense)
+        do {
+            try viewContext.save()
+            print("🗑 Expense deleted.")
+        } catch {
+            print("❌ Failed to delete expense: \(error.localizedDescription)")
+        }
+    }
+}
+
+struct ExpenseListViewV2_Previews: PreviewProvider {
+    static var previews: some View {
+        let context = PersistenceController.preview.container.viewContext
+        
+        // Sample Budget for current month
+        let budget = BudgetEntity(context: context)
+        budget.month = Date()
+        budget.monthlyIncome = 3000
+        budget.rentMortgage = 1200
+        
+        // Sample Categories
+        let food = CategoryBudgetEntity(context: context)
+        food.category = "Food"
+        food.allocatedAmount = 300
+        food.budget = budget
+        
+        let misc = CategoryBudgetEntity(context: context)
+        misc.category = "Misc"
+        misc.allocatedAmount = 200
+        misc.budget = budget
+        
+        // Sample Expenses
+        let e1 = ExpenseEntity(context: context)
+        e1.amount = 12.99
+        e1.expensedescription = "Coffee Shop"
+        e1.notes = "Flat white"
+        e1.date = Date()
+        e1.category = food.category
+        e1.categoryBudget = food
+
+        let e2 = ExpenseEntity(context: context)
+        e2.amount = 35.00
+        e2.expensedescription = "Misc item"
+        e2.notes = "Stationery"
+        e2.date = Calendar.current.date(byAdding: .day, value: -2, to: Date())
+        e2.category = misc.category
+        e2.categoryBudget = misc
+
+        return NavigationStack {
+            ExpenseListViewV2()
+                .environment(\.managedObjectContext, context)
+        }
+    }
+}

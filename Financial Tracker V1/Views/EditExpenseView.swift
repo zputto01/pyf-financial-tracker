@@ -13,15 +13,36 @@ struct EditExpenseView: View {
        @Environment(\.dismiss) private var dismiss
 
        @StateObject private var viewModel: ExpenseViewModel
-       //var expense: ExpenseEntity?
+    
 
-       // Initalises the the view model state with the existing instance of expense that is being edited, along with categorybudget and budget passing it onto the view model
+       // Initalises the the view model state with the existing instance of expense that is being edited, along with categorybudget and budget passing it onto the view model. Removed the load function from expenseViewModel and kept this functionaity in this view.
     init(expense: ExpenseEntity, budget: BudgetEntity?) {
+        
+        
         let viewModel = ExpenseViewModel()
-            _viewModel = StateObject(wrappedValue: viewModel)
+        
+        //Pre-populate the view with the expenses being edited
+        viewModel.editingExpense = expense
+        viewModel.amount = expense.amount
+        viewModel.expensedescription = expense.expensedescription ?? ""
+        viewModel.date = expense.date ?? Date()
+        viewModel.notes = expense.notes ?? ""
+        viewModel.selectedCategory = expense.categoryBudget
+        
+        //Ensure all categories are pulled through so this can be edited
+        if let set = budget?.categoryBudgets as? Set<CategoryBudgetEntity> {
+            viewModel.availableCategories = Array(set).sorted(by: { ($0.category ?? "") < ($1.category ?? "") })
+        } else {
+            viewModel.availableCategories = []
+        }
+        
+        //Assigns view model to view state object
+        _viewModel = StateObject(wrappedValue: viewModel)
     }
+    
+    
 
-       //let categories = ["Test1", "Test2", "Test3"]
+    
 
        var body: some View {
            NavigationStack {
@@ -30,7 +51,7 @@ struct EditExpenseView: View {
                            Text("Edit Expense")
                                .font(.largeTitle)
                                .bold()
-                               //.foregroundColor(.white)
+                               
                            
                            
                                HStack {
@@ -72,7 +93,7 @@ struct EditExpenseView: View {
 
                                    Text("Category")
                                        .foregroundColor(.white)
-                                   //START
+                                   
                                    Picker("Category", selection: $viewModel.selectedCategory) {
                                                        ForEach(viewModel.availableCategories, id: \.self) { category in
                                                            Text(category.category ?? "Unknown")

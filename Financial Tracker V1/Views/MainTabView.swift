@@ -23,7 +23,7 @@ struct MainTabView: View {
                             Label("Add Expense", systemImage: "plus.circle.fill")
                         }
                                
-                    ExpenseListView()
+                    ExpenseListViewV2()
                         .tabItem {
                                         Label("Spending", systemImage: "list.bullet.rectangle")
                                     }

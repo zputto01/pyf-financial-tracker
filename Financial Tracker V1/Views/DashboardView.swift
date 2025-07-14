@@ -15,6 +15,9 @@ struct DashboardView: View {
     
     @State private var didLogMessage = false
     
+    //Used to ensure recent expenses are up to date even after an expense is edited.
+    @State private var refreshID = UUID()
+    
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -104,6 +107,7 @@ struct DashboardView: View {
                 }
                 .padding()
             }
+            .id(refreshID)
             
             .background(Color.purple)
             
@@ -111,6 +115,9 @@ struct DashboardView: View {
                 viewModel.loadDashboardData(context: viewContext)
                 viewModel.loadRecentExpenses(context: viewContext)
                 viewModel.insights = viewModel.generateInsights()
+                //Update to refresh most recent expesnes
+                refreshID = UUID()
+                print("🔄 Dashboard appeared — refreshing expenses")
             }
             
             
