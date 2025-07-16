@@ -1,0 +1,58 @@
+//
+//  NudgeManager.swift
+//  Financial Tracker V1
+//
+//  Created by Zackary Puttock on 13/07/2025.
+//
+
+import Foundation
+
+enum HelpTopic {
+    case rent
+    case monthlyIncome
+    case savingsGoal
+    case categoryAllocation
+
+    var key: String {
+        switch self {
+        case .rent: return "rent_info"
+        case .monthlyIncome: return "monthly_income_info"
+        case .savingsGoal: return "savings_goal_info"
+        case .categoryAllocation: return "category_allocation_info"
+        }
+    }
+}
+
+struct HelpTip {
+    let title: String
+    let message: String
+}
+
+class NudgeManager {
+    static func getHelpTip(for topic: HelpTopic) -> HelpTip {
+            switch topic {
+        case .rent:
+            return HelpTip(
+                title: "Rent or Mortgage",
+                                message: "Your rent or mortgage is one of your biggest fixed expenses. We use it to determine your essential cost-of-living baseline."
+                            )
+        
+            case .monthlyIncome:
+                return HelpTip(
+                    title: "Monthly Income",
+                                    message: "Your monthly income helps us determine what budget you have to work with over the month, don't forget to put in all you income sources! (Pssst...make sure it includes your side hustle! And after all your taxes!) 🐵"
+                                )
+            case .savingsGoal:
+                return HelpTip(
+                    title: "Pay Yourself First",
+                                    message: "Its time to become an investor and invest in your! 🫵 This is a budgeting strategy that involves allocating a portion of your income towards saving and investing before covering other essential expenses. It's a powerful way to build wealth and achieve your financial goals! We have set it at 10% of your income to start off gently, but you can always increase it if your feeling generous and want to become a millionaire! 💸"
+                                )
+            case .categoryAllocation:
+                return HelpTip(
+                    title: "Your budget",
+                                    message: "We prepopulated your budget based on your income and expenses. This is based on a 50/30/20 budget rule, which is a simple guideline that suggests allocating 50% of your income to necessities, 30% to wants, and 20% to savings and debt repayment. You can always adjust these percentages to suit your own needs and preferences! 💰"
+                                )
+                
+        }
+    }
+}

@@ -10,6 +10,9 @@ import Foundation
 import CoreData
 
 
+
+
+
 class BudgetViewModel: ObservableObject {
     @Published var monthlyIncome: Double = 0.0
     @Published var rentMortgage: Double = 0.0
@@ -157,7 +160,20 @@ class BudgetViewModel: ObservableObject {
     }
 
     
+
     
-    
-    
+    func generateBudgetSetupInsights() -> BudgetSetupInsights {
+        let ratio = rentMortgage / max(monthlyIncome, 1)
+        let overspending = (rentMortgage + savingsGoalAmount) > monthlyIncome
+        let savings = savingsGoalAmount
+
+        return BudgetSetupInsights(
+            income: monthlyIncome,
+            rent: rentMortgage,
+            savings: savingsGoalAmount,
+            rentToIncomeRatio: ratio
+            
+        )
+    }
+
 }

@@ -31,6 +31,7 @@ struct DualDonutPieChartView: View {
                     .opacity(entry.amount > 0 ? 1.0 : 0.1)
                 }
             }
+            
             .chartLegend(.visible)
             .frame(height: 300)
             .padding()

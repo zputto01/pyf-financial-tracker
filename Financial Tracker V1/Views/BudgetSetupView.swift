@@ -24,6 +24,8 @@ struct BudgetSetupView: View {
     @State private var savedBudget: BudgetEntity? = nil
     @State private var navigateToDashboard = false
     
+    @State private var didLogMessage = false
+    
     let columns = [
         GridItem(.flexible()),
         GridItem(.flexible()),
@@ -36,48 +38,29 @@ struct BudgetSetupView: View {
                     Color.purple
                         .ignoresSafeArea() // Make it extend behind status bar and notch
                     VStack {
-                        // TOP Menu
-                        VStack {
-                            HStack {
-                                Button(action: {
-                                    
-                                    print("Button tapped!")//Action goes here
-                                    
-                                }) {
-                                    Text("<-")
-                                        .font(.headline)
-                                        .padding()
-                                        .frame(width: 60 , height: 40)
-                                        .background(Color(red: 75/255, green: 0/255, blue: 130/255)) // Dark purple
-                                        .foregroundColor(.white)
-                                        .cornerRadius(10)
+                        
+                        //Updated to pull in reusable avatar message view and uses the avatar Message Manager to return message dependant on screen context and screen information and context.
+                        let insights = viewModel.generateBudgetSetupInsights()
+                        let avatarMessage = AvatarMessageManager.message(for: .budgetSetup(insights: insights))
+
+                        AvatarMessageView(message: avatarMessage)
+                            .onAppear {
+                                if !didLogMessage {
+                                    CommsLogger.log(message: avatarMessage, screen: "budgetSetup", context: viewContext)
+                                    didLogMessage = true
                                 }
-                                .padding(.horizontal)
-                                Text("Monthly Budget Setup")
-                                    .bold()
-                                
-                                Text("Setup Progress: 3/3")
                             }
-                            
-                            HStack{
-                                // HELP message and avatar
-                                Text("Message and help messages")
-                                
-                                Image("avatar1")
-                                    .resizable()
-                                    .cornerRadius(10)
-                                    .aspectRatio(contentMode: .fit)
-                                    .frame(width: 150, height: 100)
-                                    .shadow(radius: 5)
-                            }
-                        }
-                        .padding()
+                        // TOP Menu
+                        Text("Budget setup")
+                            .font(.largeTitle)
+                            .bold()
                         
                         
                         //MARK: Top block to added information from the user
                         Group {
                             VStack{
                                 HStack {
+                                    
                                     Text("What is your monthly income?")
                                         .foregroundColor(.white)
                                     TextField("Monthly income", value:$viewModel.monthlyIncome, format: .number)
@@ -85,6 +68,11 @@ struct BudgetSetupView: View {
                                         .padding()
                                         .background(Color.white)
                                         .cornerRadius(10)
+                                    
+                                    //Info tip button for monthly income
+                                    InfoTipButtonViewV2(topic: .monthlyIncome)
+                                    
+                                    
                                 }
                                 HStack{
                                     Text("What is your rent/mortgage?")
@@ -94,6 +82,9 @@ struct BudgetSetupView: View {
                                         .padding()
                                         .background(Color.white)
                                         .cornerRadius(10)
+                                    
+                                    //Info tip button for monthly rent/mortgage
+                                    InfoTipButtonViewV2(topic: .rent)
                                 }
                                 HStack{
                                     Text("What is your savings goal?")
@@ -106,6 +97,9 @@ struct BudgetSetupView: View {
                                     Slider(value: $viewModel.savingsGoalPercentage, in: 10...50, step: 1)
                                     Text("\(Int(viewModel.savingsGoalPercentage))%")
                                     
+                                    //Info tip button for savings
+                                    InfoTipButtonViewV2(topic: .savingsGoal)
+                                    
                                 }
                             }
                         }
@@ -115,7 +109,14 @@ struct BudgetSetupView: View {
                         //MARK: Middle shows realtime updates of the pie chart
                         //Pie char based on values input by user and rules used in the logic for assigning % of income to different categories
                         VStack {
-                            Section(header: Text("Budget for \(viewModel.formattedBudgetMonth)")) {
+                            Section(header:
+                                HStack {
+                                    Text("Budget for \(viewModel.formattedBudgetMonth)")
+                                        .font(.headline)
+                                   // Spacer()
+                                    InfoTipButtonViewV2(topic: .categoryAllocation)
+                                }
+                            ) {
                                 Chart {
                                     
                                     SectorMark(
@@ -148,6 +149,13 @@ struct BudgetSetupView: View {
                                     )
                                     .foregroundStyle(by: .value("Category", "Savings"))
                                 }
+                                .chartForegroundStyleScale([
+                                    "Food": .red,
+                                    "Travel": .green,
+                                    "Fun": .orange,
+                                    "Rent/Mortgage": .yellow,
+                                    "Savings": .blue
+                                ])
                                 .frame(height: 200)
                             }
                         }
@@ -172,6 +180,16 @@ struct BudgetSetupView: View {
                                     Text("Fun")
                                     Spacer()
                                     Text("£\(viewModel.funAllocation, specifier: "%.2f")")
+                                }
+                                HStack {
+                                    Text("Rent/Mortgage")
+                                    Spacer()
+                                    Text("£\(viewModel.rentMortgage, specifier: "%.2f")")
+                                }
+                                HStack {
+                                    Text("Savings")
+                                    Spacer()
+                                    Text("£\(viewModel.savingsGoalAmount, specifier: "%.2f")")
                                 }
                             }
                         }.padding()
@@ -246,12 +264,27 @@ struct BudgetSetupView: View {
 
 
 struct BudgetSetupView_Previews: PreviewProvider {
+    struct PreviewWrapper: View {
+        @StateObject private var viewModel = BudgetViewModel()
+
+        var body: some View {
+            // Inject dummy values once when view appears
+            BudgetSetupView()
+                .onAppear {
+                    viewModel.monthlyIncome = 2500
+                    viewModel.rentMortgage = 800
+                    viewModel.savingsGoalPercentage = 20
+                }
+        }
+    }
+
     static var previews: some View {
-        
         let context = PersistenceController.preview.container.viewContext
-        
-        NavigationView {
-            BudgetSetupView().environment(\.managedObjectContext, context)
+
+        return NavigationView {
+            PreviewWrapper()
+                .environment(\.managedObjectContext, context)
         }
     }
 }
+

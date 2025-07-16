@@ -158,6 +158,7 @@ class DashboardViewModel: ObservableObject {
     
     //Function to load the 5 most recent expenses using the expense entity
     func loadRecentExpenses(context: NSManagedObjectContext) {
+        context.refreshAllObjects()
         let request: NSFetchRequest<ExpenseEntity> = ExpenseEntity.fetchRequest()
         request.sortDescriptors = [NSSortDescriptor(keyPath: \ExpenseEntity.date, ascending: false)]
         request.fetchLimit = 5

@@ -75,6 +75,7 @@ struct DashboardView: View {
                     //Implement dual donut chart with spending and budget for comparison injecting from Dual Donut Pie chart view - for added modularisation.
                     Text("📊 Spending Chart")
                     DualDonutPieChartView(chartData: viewModel.chartData)
+                    
                         .frame(height: 300)
                         .padding(.vertical)
                     
