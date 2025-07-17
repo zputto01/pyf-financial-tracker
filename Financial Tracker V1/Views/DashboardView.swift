@@ -25,7 +25,7 @@ struct DashboardView: View {
                    
                     //Pulls in reusable avatar message view and uses the avatar Message Manager to return message dependant on screen context and screen information and context.
                     if let insights = viewModel.insights {
-                        let avatarMessage = AvatarMessageManager.message(for: .dashboard(insights: insights))
+                        let avatarMessage = AvatarMessageManager.message(for: .dashboard(insights: insights), in: viewContext)
                         AvatarMessageView(message: avatarMessage)
                         
                         // Save to comms log

@@ -12,6 +12,11 @@ enum HelpTopic {
     case monthlyIncome
     case savingsGoal
     case categoryAllocation
+    case expenseAmount
+    case expenseDescription
+    case expenseCategory
+    case expenseDate
+    case expenseNotes
 
     var key: String {
         switch self {
@@ -19,6 +24,11 @@ enum HelpTopic {
         case .monthlyIncome: return "monthly_income_info"
         case .savingsGoal: return "savings_goal_info"
         case .categoryAllocation: return "category_allocation_info"
+        case .expenseAmount: return "expenses_amount_info"
+        case .expenseDescription: return "expenses_description_info"
+        case .expenseCategory: return "expenses_category_info"
+        case .expenseDate: return "expenses_date_info"
+        case .expenseNotes: return "expenses_notes_info"
         }
     }
 }
@@ -51,6 +61,31 @@ class NudgeManager {
                 return HelpTip(
                     title: "Your budget",
                                     message: "We prepopulated your budget based on your income and expenses. This is based on a 50/30/20 budget rule, which is a simple guideline that suggests allocating 50% of your income to necessities, 30% to wants, and 20% to savings and debt repayment. You can always adjust these percentages to suit your own needs and preferences! 💰"
+                                )
+            case .expenseAmount:
+                return HelpTip(
+                    title: "Expense",
+                                    message: "What did you spend your money on 💰? Enter the total amount for your purchase and lets see how that affects your budget"
+                                )
+            case .expenseDescription:
+                return HelpTip(
+                    title: "Description",
+                                    message: "Go on...tell us what you spend your money on, the company or the product desciption is fine, either will help us better understand your spending. And even better we are going to automatically categorise this expense for you! Magic right!? 😎"
+                                )
+            case .expenseCategory:
+                return HelpTip(
+                    title: "Category",
+                                    message: "How did we do? We have automatically categorised your expense. If not correct, no worries, just tap on the category and select the one that best fits your purchase."
+                                )
+            case .expenseDate:
+                return HelpTip(
+                    title: "When did you spend?",
+                                    message: "We set the date as today for you, but if you want to change it, just tap on the date picker and select the date you spent your money."
+                                )
+            case .expenseNotes:
+                return HelpTip(
+                    title: "Anything else?",
+                                    message: "Totally optional but if you want to add any extra notes about your expense, just tap here and add them."
                                 )
                 
         }

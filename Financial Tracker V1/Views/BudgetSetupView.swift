@@ -41,7 +41,7 @@ struct BudgetSetupView: View {
                         
                         //Updated to pull in reusable avatar message view and uses the avatar Message Manager to return message dependant on screen context and screen information and context.
                         let insights = viewModel.generateBudgetSetupInsights()
-                        let avatarMessage = AvatarMessageManager.message(for: .budgetSetup(insights: insights))
+                        let avatarMessage = AvatarMessageManager.message(for: .budgetSetup(insights: insights), in: viewContext)
 
                         AvatarMessageView(message: avatarMessage)
                             .onAppear {

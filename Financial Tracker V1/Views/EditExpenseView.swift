@@ -71,16 +71,24 @@ struct EditExpenseView: View {
                           //MARK: Form fileds replicating the code from Add Expense View
                            VStack(alignment: .leading, spacing: 15) {
                                Group {
-                                   Text("Amount (£)")
-                                       .foregroundColor(.white)
+                                   HStack{
+                                       Text("Amount (£)")
+                                           .foregroundColor(.white)
+                                       InfoTipButtonViewV2(topic: .expenseAmount)
+                                   }
+                                   
                                    TextField("Amount", value: $viewModel.amount, format: .number)
                                        .keyboardType(.decimalPad)
                                        .padding()
                                        .background(Color.white)
                                        .cornerRadius(10)
                                 //Updated wth onChange and using categorySelector, auto-updates the cateory picker
-                                   Text("Description/Company")
-                                       .foregroundColor(.white)
+                                   HStack{
+                                       Text("Description/Company")
+                                           .foregroundColor(.white)
+                                       InfoTipButtonViewV2(topic: .expenseDescription)
+                                   }
+                                  
                                    TextField("Description", text: $viewModel.expensedescription)
                                        .padding()
                                        .background(Color.white)
@@ -91,8 +99,12 @@ struct EditExpenseView: View {
                                                }
                                            }
 
-                                   Text("Category")
-                                       .foregroundColor(.white)
+                                   HStack{
+                                       Text("Category")
+                                           .foregroundColor(.white)
+                                       InfoTipButtonViewV2(topic: .expenseCategory)
+                                   }
+                                   
                                    
                                    Picker("Category", selection: $viewModel.selectedCategory) {
                                                        ForEach(viewModel.availableCategories, id: \.self) { category in
@@ -105,16 +117,24 @@ struct EditExpenseView: View {
                                    .background(Color.white)
                                    .cornerRadius(10)
 
-                                   Text("Date")
-                                       .foregroundColor(.white)
+                                   HStack{
+                                       Text("Date")
+                                           .foregroundColor(.white)
+                                       InfoTipButtonViewV2(topic: .expenseDate)
+                                   }
+                                   
                                    DatePicker("", selection: $viewModel.date, displayedComponents: .date)
                                        .labelsHidden()
                                        .padding()
                                        .background(Color.white)
                                        .cornerRadius(10)
 
-                                   Text("Notes (optional)")
-                                       .foregroundColor(.white)
+                                   HStack{
+                                       Text("Notes (optional)")
+                                           .foregroundColor(.white)
+                                       InfoTipButtonViewV2(topic: .expenseNotes)
+                                   }
+                                   
                                    TextField("Notes", text: $viewModel.notes)
                                        .padding()
                                        .background(Color.white)

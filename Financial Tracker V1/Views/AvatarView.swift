@@ -13,14 +13,13 @@ struct AvatarView: View {
 
     @Environment(\.managedObjectContext) private var viewContext
     
-    // Fetch the single user; we know it exists because we just created it
+    // Fetch the single user that was created on last page
        @FetchRequest(
          entity: UserEntity.entity(),
          sortDescriptors: [],
-         //fetchLimit: 1
        ) private var users: FetchedResults<UserEntity>
 
-       // Convenience unwrapped user
+       // Unwrapped user
        private var user: UserEntity { users.first! }
     
     // Fetch all AvatarEntity records alphabetically
@@ -70,7 +69,7 @@ struct AvatarView: View {
                         Text("Your avatar is a representation of your financial goals. Your avatar is a representation of your financial goals.Your avatar is a representation of your financial goals.")
                     }
                     .padding()
-                    //MIDDLE
+                    //MIDDLE - updated scroll view to populate avatars objects, selected avatar object to be highlighted.
                     ScrollView {
                                             LazyVGrid(columns: columns, spacing: 20) {
                                                 ForEach(avatars) { avatar in
@@ -104,7 +103,7 @@ struct AvatarView: View {
                     VStack {
                         HStack{
                             Button("Random Selection") {
-                                
+                                //Updated buttons to take into count new avatar entities
                                 if let random = avatars.randomElement() {
                                     user.avatar = random
                                     saveContext()}

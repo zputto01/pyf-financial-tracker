@@ -88,7 +88,10 @@ struct ExpenseListViewV2: View {
                                 .tint(.blue)
 
                                 Button(role: .destructive) {
+                                    withAnimation {
                                     delete(expense: expense)
+                                        shouldRefresh.toggle()
+                                            }
                                 } label: {
                                     Label("Delete", systemImage: "trash")
                                 }
@@ -105,6 +108,7 @@ struct ExpenseListViewV2: View {
             .padding()
             .onAppear {
                 loadBudgets()
+                shouldRefresh.toggle()
             }
             .navigationTitle("My Expenses")
             //MARK: Sheet loads for editing expense - moves onto edit expense view

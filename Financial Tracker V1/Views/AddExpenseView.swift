@@ -20,7 +20,9 @@ struct AddExpenseView: View {
     @State private var showValidationAlert = false
     @State private var validationMessage = ""
     
+    @State private var didLogMessage = false
     
+    @Binding var selectedTab: Int
     
     //    init(viewModel: ExpenseViewModel) {
     //            _viewModel = StateObject(wrappedValue: viewModel)
@@ -33,37 +35,46 @@ struct AddExpenseView: View {
             NavigationStack {
                 ScrollView {
                     VStack(spacing: 20) {
+                        
+                        //Updated to pull in reusable avatar message view and uses the avatar Message Manager to return message dependant on screen context and screen information and context.
+                        let insights = viewModel.generateAddExpenseInsights()
+                        let avatarMessage = AvatarMessageManager.message(for: .addExpense(insights: insights), in: viewContext)
+
+                        AvatarMessageView(message: avatarMessage)
+                            .onAppear {
+                                if !didLogMessage {
+                                    CommsLogger.log(message: avatarMessage, screen: "budgetSetup", context: viewContext)
+                                    didLogMessage = true
+                                }
+                            }
                         Text("Log New Expense")
                             .font(.largeTitle)
                             .bold()
                         
-                        // Header with help and avatar
-                        HStack {
-                            Text("Need help logging your expense?")
-                                .foregroundColor(.white)
-                            Spacer()
-                            Image("avatar1")
-                                .resizable()
-                                .cornerRadius(10)
-                                .aspectRatio(contentMode: .fit)
-                                .frame(width: 100, height: 80)
-                        }
-                        .padding(.horizontal)
                         
                         // MARK: Input fields
                         VStack(alignment: .leading, spacing: 15) {
                             Group {
-                                Text("Amount (£)")
-                                    .foregroundColor(.white)
+                                HStack {
+                                    Text("Amount (£)")
+                                        .foregroundColor(.white)
+                                    InfoTipButtonViewV2(topic: .expenseAmount)
+                                }
                                 TextField("Amount", value: $viewModel.amount, format: .number)
                                     .keyboardType(.decimalPad)
                                     .padding()
                                     .background(Color.white)
                                     .cornerRadius(10)
                                 
+                               
+                                
                                 //Updated wth onChange and using categorySelector, auto-updates the cateory picker
-                                Text("Description/Company")
-                                    .foregroundColor(.white)
+                                HStack {
+                                    Text("Description/Company")
+                                        .foregroundColor(.white)
+                                    InfoTipButtonViewV2(topic: .expenseDescription)
+                                }
+                                
                                 TextField("Description", text: $viewModel.expensedescription)
                                     .padding()
                                     .background(Color.white)
@@ -73,13 +84,14 @@ struct AddExpenseView: View {
                                                 viewModel.selectedCategory = suggested
                                             }
                                         }
-                                Text("We'll suggest a category based on your description. Psst....you can still change it manually.")
-                                    .font(.footnote)
-                                    .foregroundColor(.white)
-                                    .padding(.horizontal)
+//                                
                                 
-                                Text("Category")
-                                    .foregroundColor(.white)
+                                HStack{
+                                    Text("Category")
+                                        .foregroundColor(.white)
+                                    InfoTipButtonViewV2(topic: .expenseCategory)
+                                }
+                                
                                 Picker("Category", selection: $viewModel.selectedCategory) {
                                     ForEach(viewModel.availableCategories, id: \.self) { category in
                                         Text(category.category ?? "Unknown")
@@ -91,17 +103,24 @@ struct AddExpenseView: View {
                                 .background(Color.white)
                                 .cornerRadius(10)
                                 
-                                Text("Date")
-                                    .foregroundColor(.white)
+                                HStack{
+                                    Text("Date")
+                                        .foregroundColor(.white)
+                                    InfoTipButtonViewV2(topic: .expenseDate)
+                                }
+                                
                                 DatePicker("", selection: $viewModel.date, displayedComponents: .date)
                                     .labelsHidden()
                                     .padding()
                                     .background(Color.white)
                                     .cornerRadius(10)
                                 
-                                Text("Notes (optional)")
-                                    .bold()
-                                    .foregroundColor(.white)
+                                HStack{
+                                    Text("Notes (optional)")
+                                        .foregroundColor(.white)
+                                    InfoTipButtonViewV2(topic: .expenseNotes)
+                                }
+                                
                                 TextField("Add a note...", text: $viewModel.notes)
                                     .padding()
                                     .background(Color.white)
@@ -116,6 +135,8 @@ struct AddExpenseView: View {
                             if viewModel.isValid() {
                                 viewModel.saveExpense(context: viewContext)
 //                                print("Navigating with budget:", budget, " – monthlyIncome:", budget.monthlyIncome)
+                                viewModel.resetFields() // Optional: clear form
+                                selectedTab = 0 // Switch to Dashboard tab
                                 navigateToList = true
                             } else {
                                 validationMessage = viewModel.getValidationMessage()
@@ -138,9 +159,9 @@ struct AddExpenseView: View {
                         .padding(.horizontal)
                         
                          //Hidden NavigationLink to list
-                        NavigationLink(destination: DashboardView().environment(\.managedObjectContext, viewContext), isActive: $navigateToList) {
-                            EmptyView()
-                        }
+//                        NavigationLink(destination: DashboardView().environment(\.managedObjectContext, viewContext), isActive: $navigateToList) {
+//                            EmptyView()
+//                        }
                         
                         Spacer().frame(height: 100) // Ensures space for keyboard
                     }
@@ -158,6 +179,11 @@ struct AddExpenseView: View {
 //                        viewModel.loadCategories(for: budget)
                     //}
                 }
+                .onDisappear {
+
+                    viewModel.resetFields()
+                }
+                
             }
         }
         
@@ -188,7 +214,7 @@ struct AddExpenseView_Previews: PreviewProvider {
         budget.addToCategoryBudgets(food)
 
         return NavigationView {
-            AddExpenseView()
+            AddExpenseView(selectedTab: .constant(1))
                 .environment(\.managedObjectContext, context)
         }
     }

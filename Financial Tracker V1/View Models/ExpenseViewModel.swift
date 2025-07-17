@@ -184,6 +184,47 @@ class ExpenseViewModel: ObservableObject {
         self.selectedCategory = availableCategories.first
     }
     
+    //Function for Avater Messages for add expense view
+    func generateAddExpenseInsights() -> AddExpenseInsights {
+        guard let category = selectedCategory,
+              let budget = budget else {
+            return AddExpenseInsights(
+                amount: amount,
+                category: selectedCategory?.category ?? "Unknown",
+                allocated: 0,
+                spentSoFar: 0,
+                budgetLimit: budget?.monthlyIncome ?? 0,
+                expenseDate: date
+            )
+        }
+        
+        // Get total monthly income from budget
+        let budgetLimit = budget.monthlyIncome
+        
+        // Get how much has already been spent in this category
+        let expenses = category.expenses as? Set<ExpenseEntity> ?? []
+        let spentSoFar = expenses.reduce(0) { $0 + $1.amount }
+        
+        return AddExpenseInsights(
+            amount: amount,
+            category: category.category ?? "Unknown",
+            allocated: category.allocatedAmount,
+            spentSoFar: spentSoFar,
+            budgetLimit: budgetLimit,
+            expenseDate: date
+        )
+    }
+    
+    //Rests the add expense fields, so when return to page the last added expense values are not present
+    func resetFields() {
+        amount = 0.0
+        notes = ""
+        date = Date()
+        expensedescription = ""
+        selectedCategory = availableCategories.first
+        editingExpense = nil
+    }
+    
 }
 
 

@@ -161,11 +161,9 @@ class BudgetViewModel: ObservableObject {
 
     
 
-    
+    //Function for avatar messages for the budget setup screen
     func generateBudgetSetupInsights() -> BudgetSetupInsights {
         let ratio = rentMortgage / max(monthlyIncome, 1)
-        let overspending = (rentMortgage + savingsGoalAmount) > monthlyIncome
-        let savings = savingsGoalAmount
 
         return BudgetSetupInsights(
             income: monthlyIncome,
