@@ -87,11 +87,13 @@ struct ChallengeListView: View {
                 List {
                     Section(header: Text("Active Challenges")) {
                         ForEach(activeChallenges) { challenge in
-                            ChallengeRowView(challenge: challenge) {
-                                if challenge.typeEnum == .quiz {
+                            if challenge.typeEnum == .quiz {
+                                ChallengeRowView(challenge: challenge) {
                                     selectedQuizChallenge = challenge
                                     showQuiz = true
                                 }
+                            } else {
+                                ChallengeRowView(challenge: challenge)
                             }
                         }
                     }

@@ -24,13 +24,14 @@ struct ChallengeCreator {
     challenge.currentValue  = 0
     challenge.challengeDescription = "Answer \(questionCount) quiz questions"
     challenge.startDate     = Date()
-    challenge.endDate       = Calendar.current.date(byAdding: .day, value: 7, to: Date())!
+    challenge.endDate       = endOfCurrentMonth()
     challenge.isCompleted   = false
     challenge.rewardUnlock = false
     challenge.user          = user
     
     
     try? context.save()
+      print("🎯 Creating quiz challenge with \(questionCount) questions")
     return challenge
   }
     
@@ -49,7 +50,7 @@ struct ChallengeCreator {
            challenge.currentValue     = 0
            challenge.challengeDescription    = "Spend under £\(Int(targetAmount)) in \(category)"
            challenge.startDate        = startOfCurrentMonth()
-           challenge.endDate          = Calendar.current.date(byAdding: .day, value: -1, to: Date())
+           challenge.endDate          = endOfCurrentMonth()
            challenge.isCompleted      = false
            challenge.rewardUnlock   = false
            challenge.user             = user
@@ -89,7 +90,7 @@ struct ChallengeCreator {
            return challenge
        }
     
-    //Helper function to allow the date end to be calculated for the spending and savings challenges, these need to be the end of the
+    //Helper function to allow the date end to be calculated for the spending and savings challenges, these need to be the end of the current month
     private static func endOfCurrentMonth() -> Date {
         let calendar = Calendar.current
         let now = Date()
