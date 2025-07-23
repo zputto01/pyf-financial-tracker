@@ -8,8 +8,13 @@
 import SwiftUI
 import CoreData
 
+//START
+
 struct ExpenseListViewV2: View {
     @Environment(\.managedObjectContext) private var viewContext
+    
+    //ViewModel to pull data for the pie chart and category cards
+    @StateObject private var viewModel = DashboardViewModel()
 
     //List of all budgets from core data
     @State private var allBudgets: [BudgetEntity] = []
@@ -28,11 +33,11 @@ struct ExpenseListViewV2: View {
 
     var body: some View {
         NavigationStack {
+            ZStack {
+                Color.purple
+                    .ignoresSafeArea()
             VStack(spacing: 20) {
-                Text("Spending breakdown")
-                    .font(.title)
-                    .bold()
-
+                
                 // MARK: Budget Picker - to select month of the budget
                 Picker("Select Month", selection: $selectedBudget) {
                     ForEach(allBudgets, id: \.self) { budget in
@@ -41,10 +46,9 @@ struct ExpenseListViewV2: View {
                     }
                 }
                 .pickerStyle(MenuPickerStyle())
-                .padding()
                 .background(Color.white)
                 .cornerRadius(8)
-
+                
                 // MARK: Category Picker - to filter expenses in the selected budget
                 if let categories = loadCategories(from: selectedBudget), !categories.isEmpty {
                     Picker("Category", selection: $selectedCategory) {
@@ -53,12 +57,27 @@ struct ExpenseListViewV2: View {
                             Text(cat).tag(cat)
                         }
                     }
-                    .pickerStyle(SegmentedPickerStyle())
-                    .padding()
+                    .pickerStyle(.segmented)
+                    .padding(.horizontal)
+                    .background(Color.white)
+                    .cornerRadius(10)
+                    .shadow(radius: 1)
                 }
-
+                
                 Divider()
-
+                
+                //MARK: View added for category card results from selected budget
+                if !viewModel.categorySummaries.isEmpty {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 16) {
+                            ForEach(viewModel.categorySummaries, id: \.id) { summary in
+                                CategoryCardView(summary: summary)
+                            }
+                        }
+                        .padding(.horizontal)
+                    }
+                }
+                
                 // MARK: Expenses List
                 if let filteredExpenses = filteredExpenses(from: selectedBudget, for: selectedCategory), !filteredExpenses.isEmpty {
                     List {
@@ -76,7 +95,6 @@ struct ExpenseListViewV2: View {
                                         .foregroundColor(.gray)
                                 }
                             }
-                            .padding(.vertical, 4)
                             
                             //MARK: Swipe actions for editing and deleting expenses
                             .swipeActions(edge: .trailing, allowsFullSwipe: false) {
@@ -86,39 +104,52 @@ struct ExpenseListViewV2: View {
                                     Label("Edit", systemImage: "pencil")
                                 }
                                 .tint(.blue)
-
+                                
+                                //Use if withAnimation allows view model to be fully updated before the UI renders the list after deletion avoiding crashes due to invalid number of items
                                 Button(role: .destructive) {
                                     withAnimation {
-                                    delete(expense: expense)
+                                        delete(expense: expense)
                                         shouldRefresh.toggle()
-                                            }
+                                    }
                                 } label: {
                                     Label("Delete", systemImage: "trash")
                                 }
                             }
                         }
-                    }.id(shouldRefresh)
+                    }.listStyle(.insetGrouped)
+                        .scrollContentBackground(.hidden)
+                        .background(Color(.systemGroupedBackground))
+                        .id(shouldRefresh)
                 } else {
                     Text("No expenses found.")
                         .foregroundColor(.gray)
                 }
-
+                
                 Spacer()
             }
-            .padding()
+        }
             .onAppear {
                 loadBudgets()
+                if let budget = selectedBudget {
+                        viewModel.loadDashboardData(for: budget, context: viewContext)
+                    }
                 shouldRefresh.toggle()
             }
             .navigationTitle("My Expenses")
+            
             //MARK: Sheet loads for editing expense - moves onto edit expense view
             .sheet(item: $selectedExpense) { expense in
                 EditExpenseView(expense: expense, budget: selectedBudget)
             }
-            //If expense edited updates when the list reloads
+            //If expense edited updates the expense when the list reloads
             .onChange(of: selectedExpense) { newValue in
                 if newValue == nil {
                     shouldRefresh.toggle()
+                }
+            }
+            .onChange(of: selectedBudget) { newBudget in
+                if let budget = newBudget {
+                    viewModel.loadDashboardData(for: budget, context: viewContext)
                 }
             }
         }
@@ -181,9 +212,9 @@ struct ExpenseListViewV2: View {
         viewContext.delete(expense)
         do {
             try viewContext.save()
-            print("🗑 Expense deleted.")
+            print("Expense deleted.")
         } catch {
-            print("❌ Failed to delete expense: \(error.localizedDescription)")
+            print("Failed to delete expense: \(error.localizedDescription)")
         }
     }
 }

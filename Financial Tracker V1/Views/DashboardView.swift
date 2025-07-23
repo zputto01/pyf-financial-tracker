@@ -113,7 +113,7 @@ struct DashboardView: View {
             .background(Color.purple)
             
             .onAppear {
-                viewModel.loadDashboardData(context: viewContext)
+                viewModel.loadDashboardDataForCurrentMonth(context: viewContext)
                 viewModel.loadRecentExpenses(context: viewContext)
                 viewModel.insights = viewModel.generateInsights()
                 //Update to refresh most recent expesnes

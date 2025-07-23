@@ -41,58 +41,45 @@ class DashboardViewModel: ObservableObject {
     @Published var currentBudget: BudgetEntity?
 
     
-    
-    func loadDashboardData(context: NSManagedObjectContext) {
-        
+    //Split previous previous loadDashboardData function into two functions to allow for historic budget data to be used, rather than just the current month for the dashboard. This function finds the current month and then passes the logic to split the data into the pie chart and category cards, to a helper function called loadDashboardData.
+    func loadDashboardDataForCurrentMonth(context: NSManagedObjectContext) {
         
         let calendar = Calendar.current
       
-        
         //Comparing month in budget with full date in expenses
         let startOfMonth = calendar.date(from: calendar.dateComponents([.year, .month], from: Date()))!
         let endOfMonth = calendar.date(byAdding: DateComponents(month: 1, day: 0), to: startOfMonth)!
         
         print("Looking for budgets from \(startOfMonth) to \(endOfMonth)")
         
-        
-        
         //Queries core date for the budget that matches the current month above
         let budgetRequest: NSFetchRequest<BudgetEntity> = BudgetEntity.fetchRequest()
-
         budgetRequest.predicate = NSPredicate(format: "month >= %@ AND month < %@", startOfMonth as NSDate, endOfMonth as NSDate)
 
         //Print to test how many budget entities created, to check Budget Replicator is working.
         do {
-            let allBudgets: [BudgetEntity] = try context.fetch(BudgetEntity.fetchRequest())
-            print("Total budgets in Core Data: \(allBudgets.count)")
-        } catch {
-            print("Failed to count budgets: \(error)")
-        }
-
-        
-        do {
-            //Catches possible exception, if no current month has a matching budget
-            guard let budget = try context.fetch(budgetRequest).first else {
-                print("No budget found for current month.")
-                return
+                if let budget = try context.fetch(budgetRequest).first {
+                    loadDashboardData(for: budget, context: context)
+                } else {
+                    print("No budget found for current month.")
+                }
+            } catch {
+                print("Failed to fetch current month budget: \(error)")
             }
+        }
             
 
-            
-            //Gets all category budgets for the current months budget
+    //This function can now be used to find historic budget data rather than the current budget, so this function can be re-used in the expense list view.
+    func loadDashboardData(for budget: BudgetEntity, context: NSManagedObjectContext) {
+           
+        do{
+        //Gets all category budgets for the current months budget
             let categories = budget.categoryBudgets?.allObjects as? [CategoryBudgetEntity] ?? []
-            
-            
-            
-            
 
             //Gets all expenses related to that budget
             let expensesRequest: NSFetchRequest<ExpenseEntity> = ExpenseEntity.fetchRequest()
             expensesRequest.predicate = NSPredicate(format: "categoryBudget.budget == %@", budget)
             let expenses = try context.fetch(expensesRequest)
-            
-           
-            
             
             //Get the savings category and amount saved against it
             let savingsCategory = categories.first { $0.category?.lowercased() == "savings" }
@@ -141,8 +128,6 @@ class DashboardViewModel: ObservableObject {
                 totalAllocated += allocated
                 totalSpent += spent
             }
-            
-            
             
             //Push data to UI
             self.chartData = chart
