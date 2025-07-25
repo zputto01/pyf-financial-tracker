@@ -23,10 +23,14 @@ struct QuizView: View {
     //Ends quiz and shows final message
     @State private var quizCompleted = false
     
-    //Take target number of questions from quiz store in Quiz Question Creator
-    private var questions: [QuizQuestion] {
-        QuizData.questions.prefix(Int(challenge.goalAmount)).map { $0 }
+    //Initaliser to get questions from Quiz Question Creator
+    init(challenge: ChallengeEntity) {
+        self.challenge = challenge
+        _questions = State(initialValue: QuizData.randomQuestions(count: Int(challenge.goalAmount)))
     }
+    
+    //Random questions stored
+    @State private var questions: [QuizQuestion]
     
     @Environment(\.presentationMode) var presentationMode
     
@@ -57,7 +61,10 @@ struct QuizView: View {
                     Button("Back to Challenges") {
                         presentationMode.wrappedValue.dismiss()
                     }
-                    .padding(.top)
+                    .padding()
+                    .background(Color.white)
+                    .cornerRadius(10)
+                    .shadow(radius: 2)
                 }
             } else {
                 
@@ -94,6 +101,7 @@ struct QuizView: View {
                             )
                     }
                     .disabled(showExplanation)
+                    .shadow(radius: selectedAnswerIndex == index ? 2 : 0)
                 }
                 
                 //Shows if answer was correct with explanation. Shows next button for next question.
@@ -117,11 +125,15 @@ struct QuizView: View {
                             quizCompleted = true
                         }
                     }
-                    .padding(.top)
+                    .padding()
+                    .background(Color.green)
+                    .foregroundColor(.white)
+                    .cornerRadius(10)
                 }
             }
         }
         .padding()
+        
         .navigationTitle("Quiz Challenge")
         
     }

@@ -15,7 +15,7 @@ extension RewardEntity {
         let reward = RewardEntity(context: context)
         reward.id = UUID()
         reward.name = "🏆 \(challenge.typeEnum.displayName) Master"
-        reward.rewardDesc = "You completed a \(challenge.typeEnum.displayName) challenge!"
+        reward.rewardDesc = "You completed a \(challenge.typeEnum.displayName)"
         reward.imageName = "star.fill"
         reward.unlockDate = Date()
         reward.unlocked = true

@@ -116,9 +116,10 @@ struct ExpenseListViewV2: View {
                                 }
                             }
                         }
-                    }.listStyle(.insetGrouped)
+                    }
+                    .listStyle(.insetGrouped)
                         .scrollContentBackground(.hidden)
-                        .background(Color(.systemGroupedBackground))
+                        .background(Color(.purple))
                         .id(shouldRefresh)
                 } else {
                     Text("No expenses found.")

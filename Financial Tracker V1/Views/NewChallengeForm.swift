@@ -95,6 +95,7 @@ struct NewChallengeForm: View {
                     }
                 }
             }
+            
             //MARK: On creates passes fully contructed new challenge parameters to challenge list view
             .navigationTitle("New \(type.displayName)")
             .toolbar {
@@ -122,6 +123,7 @@ struct NewChallengeForm: View {
                 }
             }
         }
+        
     }
 
     //MARK: Validaton logic added

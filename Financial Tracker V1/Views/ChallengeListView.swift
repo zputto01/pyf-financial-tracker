@@ -60,44 +60,54 @@ struct ChallengeListView: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 16) {
-                Text("Your Challenges")
-                    .font(.headline)
-                // Horizontal card picker for challenge types, uses challege type card view and new challenge form views
-                if let budget = budget {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 16) {
-                            ForEach(ChallengeType.allCases, id: \.self) { type in
-                                ChallengeTypeCardView(
-                                    type: type,
-                                    defaultValueText: defaultText(for: type),
-                                    isSelected: selectedType == type
-                                ) {
-                                    selectedType = type
-                                    showCreateSheet = true
+            ZStack {
+                   
+                    Color.purple
+                        .ignoresSafeArea()
+            
+                VStack(spacing: 16) {
+                    
+                    // Horizontal card picker for challenge types, uses challege type card view and new challenge form views
+                    if let budget = budget {
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 16) {
+                                ForEach(ChallengeType.allCases, id: \.self) { type in
+                                    ChallengeTypeCardView(
+                                        type: type,
+                                        defaultValueText: defaultText(for: type),
+                                        isSelected: selectedType == type
+                                    ) {
+                                        selectedType = type
+                                        showCreateSheet = true
+                                    }
+                                }
+                            }
+                            .padding(.horizontal)
+                        }
+                        .frame(height: 140)
+                    }
+                    ZStack {
+                                    Color.purple.opacity(0.1)
+                                        .ignoresSafeArea()
+                    // Active challenges listed - allows for continue button for quiz to move onto the quiz
+                    List {
+                        Section(header: Text("Active Challenges").font(.headline)
+                            .fontWeight(.bold)
+                            .foregroundColor(.black)) {
+                            ForEach(activeChallenges) { challenge in
+                                if challenge.typeEnum == .quiz {
+                                    ChallengeRowView(challenge: challenge) {
+                                        selectedQuizChallenge = challenge
+                                        showQuiz = true
+                                    }
+                                } else {
+                                    ChallengeRowView(challenge: challenge)
                                 }
                             }
                         }
-                        .padding(.horizontal)
-                    }
-                    .frame(height: 140)
-                }
-                
-                // Active challenges listed - allows for continue button for quiz to move onto the quiz
-                List {
-                    Section(header: Text("Active Challenges")) {
-                        ForEach(activeChallenges) { challenge in
-                            if challenge.typeEnum == .quiz {
-                                ChallengeRowView(challenge: challenge) {
-                                    selectedQuizChallenge = challenge
-                                    showQuiz = true
-                                }
-                            } else {
-                                ChallengeRowView(challenge: challenge)
-                            }
-                        }
                     }
                 }
+                .scrollContentBackground(.hidden)
                 .listStyle(.insetGrouped)
                 .navigationTitle("Challenges")
                 
@@ -121,7 +131,7 @@ struct ChallengeListView: View {
                                 Spacer()
                                 Text(reward.unlockDate?.formatted(date: .abbreviated, time: .omitted) ?? "")
                                     .font(.caption2)
-                                    .foregroundColor(.gray)
+                                    .foregroundColor(.black)
                             }
                             .padding(.vertical, 4)
                         }
@@ -129,10 +139,12 @@ struct ChallengeListView: View {
                 }
             }
             .navigationDestination(isPresented: $showQuiz) {
-                    if let quizChallenge = selectedQuizChallenge {
-                        QuizView(challenge: quizChallenge)
-                    }
+                if let quizChallenge = selectedQuizChallenge {
+                    QuizView(challenge: quizChallenge)
                 }
+            }
+        }
+            
             
             //The sheet that is shown when a user selects a new challenge type using the new challenge form view
             .sheet(isPresented: $showCreateSheet) {
@@ -222,13 +234,21 @@ struct ChallengeListView: View {
                     let spent = (try? viewContext.fetch(req))?.reduce(0) { $0 + $1.amount } ?? 0
                     ch.currentValue = spent
                     
+                    print("SAVED")
                     //Updated for completion of challenge to create reward if challenge comes to end of the challenge date and spending is under or equal to target.
-                    if Date() >= ch.endDate! {
-                        ch.isCompleted = true
-                        if spent <= ch.goalAmount {
+                    // Fail challenge early if overspent
+                        if spent > ch.goalAmount {
+                            print("FAILED")
+                            ch.isCompleted = true
+                            // No reward assigned
+                        }
+                        
+                        // Only reward if end date reached and user stayed under budget
+                        else if Date() >= end {
+                            print("COMPLETED")
+                            ch.isCompleted = true
                             RewardEntity.assignReward(to: ch, in: viewContext)
                         }
-                    }
 
                 case .saving:
                     let req: NSFetchRequest<ExpenseEntity> = ExpenseEntity.fetchRequest()
@@ -242,13 +262,18 @@ struct ChallengeListView: View {
                     let saved = (try? viewContext.fetch(req))?.reduce(0) { $0 + $1.amount } ?? 0
                     ch.currentValue = saved
                     
+                    
+                    // Early reward if saved >= goal
+                       if saved >= ch.goalAmount {
+                           print("Challenge completed early — savings goal reached.")
+                           ch.isCompleted = true
+                           RewardEntity.assignReward(to: ch, in: viewContext)
+                       }
                     //Updated for completion of challenge to create reward if challenge comes to end of the challenge date and savings is equal or above the target.
-                    if Date() >= ch.endDate! {
-                        ch.isCompleted = true
-                        if saved >= ch.goalAmount {
-                            RewardEntity.assignReward(to: ch, in: viewContext)
-                        }
-                    }
+                       else if Date() >= end {
+                           print("Challenge ended — savings goal NOT reached.")
+                           ch.isCompleted = true
+                       }
 
                 case .quiz:
                     // quiz progress to be driven seperately
