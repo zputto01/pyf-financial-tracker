@@ -25,45 +25,53 @@ struct WelcomeScreenView: View {
             ZStack {
                 Color.purple
                     .ignoresSafeArea() // Make it extend behind status bar and notch
-                VStack {
+                VStack (spacing: 20){
                     
                     
                     // TOP Menu
-                    VStack {
+                    VStack(spacing: 4) {
                         
-                        HStack {
                             Text("Welcome to pyf")
-                                .bold()
-                            Text("Setup Progress: 1/3")
-                        }
+                            .font(.largeTitle.bold())
+                            .foregroundColor(.white)
+                        
                     }
-                    .padding()
+                    
                     
                     
                     // TOP
-                    VStack {
-                        Image("avatar1")
+                    VStack(spacing: 12) {
+                        Image("appIcon")
                             .resizable()
                             .aspectRatio(contentMode: .fit)
                             .frame(width: 150, height: 100)
                             .clipShape(Circle()) // Optional
                             .shadow(radius: 5)
                         
-                        Spacer() // Pushes content upward
-                        Text("pyf strapline?")
-                        Spacer() // Pushes content upward
-                        Text("What is pyf? What is pyf? What is pyf? What is pyf? What is pyf? What is pyf?What is pyf? What is pyf? What is pyf? ").frame(maxWidth: .infinity, alignment: .leading)
+                        
+                        Text("Why pay others when you can Pay Yourself First!?")
+                            .font(.title3)
+                            .multilineTextAlignment(.center)
+                            .foregroundColor(.white)
+                            .padding(.horizontal)
+                        
+                        Text("Pyf is your daily budgeting app. Helping you make sure you never go over your budget. With hand hints and tips from your friendly avatar, you'll be on your way to financial freedom! We even give you a chance to learn more about personal finance. ")
+                            .font(.body)
+                            .foregroundColor(.black)
+                            .multilineTextAlignment(.leading)
+                            .padding()
+                            .background(Color.white.opacity(0.6))
+                            .cornerRadius(12)
+                            .padding(.horizontal)
                     }
                     
                     //MIDDLE
-                    VStack {
-                        Spacer()
-                            .frame(height: 20) // Shorter spacer pushes content up // Push content to vertical center\
+                    VStack(spacing: 16) {
+                        
                         Text("A bit about you!")
-                            .font(.headline)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        Spacer()
-                            .frame(height: 20)
+                            .font(.largeTitle.bold())
+                            .foregroundColor(.black)
+                
                         
                         HStack {
                             Text("What is your name?")
@@ -85,9 +93,10 @@ struct WelcomeScreenView: View {
                         
                         //Changed to toggle instead of check box better for boolean values
                         Toggle("I agree to the terms and conditions", isOn: $hasAcceptedTerms)
-                            .padding(.horizontal)
+                            .font(.headline)
+                            .tint(.purple)
                         
-                        Spacer()
+                      
                         
                         Button("Confirm & Continue") {
                             // 1) Create user in Core Data
@@ -102,9 +111,12 @@ struct WelcomeScreenView: View {
                             
                             goToAvatar = true
                         }
-                        .disabled(name.isEmpty || selectedGoal == .none || !hasAcceptedTerms)
-                        .buttonStyle(.borderedProminent)
+                        .bold()
+                        .frame(maxWidth: .infinity)
                         .padding()
+                        .background(name.isEmpty || selectedGoal == .none || !hasAcceptedTerms ? Color.gray :Color.white)
+                        .foregroundColor(name.isEmpty || selectedGoal == .none || !hasAcceptedTerms ? .white.opacity(0.7) : .blue)
+                            .cornerRadius(10)
                         
                         //BOTTOM
                         

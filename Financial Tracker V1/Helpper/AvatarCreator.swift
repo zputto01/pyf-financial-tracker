@@ -23,12 +23,12 @@ struct AvatarCreator {
 
         
         let defaults: [(name: String, image: String)] = [
-            ("Test1", "avatar1"),
-            ("Test2", "niagarafalls"),
-            ("Test3", "avatar3"),
-            ("Test4", "avatar4"),
-            ("Test5", "avatar5"),
-            ("Test6", "avatar6")
+            ("The Saver", "avatar_1"),
+            ("The Spender", "avatar_2"),
+            ("The Investor", "avatar_3"),
+            ("The Student", "avatar_4"),
+            ("The Dreamaver", "avatar_5"),
+            ("The Debt Slayer", "avatar_6")
         ]
         for def in defaults {
             let avatar = AvatarEntity(context: context)

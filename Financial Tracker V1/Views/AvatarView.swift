@@ -34,41 +34,50 @@ struct AvatarView: View {
     
     
     var body: some View {
+        ZStack {
+            Color.purple
+                .ignoresSafeArea()
         ScrollView{
-            ZStack {
-                Color.purple
-                    .ignoresSafeArea() // Make it extend behind status bar and notch
+             // Make it extend behind status bar and notch
                 VStack {
                     // TOP Menu
                     VStack {
-                        HStack {
-                            Button(action: {
-                                
-                                print("Button tapped!")//Action goes here
-                                
-                            }) {
-                                Text("<-")
-                                    .font(.headline)
-                                    .padding()
-                                    .frame(width: 60 , height: 40)
-                                    .background(Color(red: 75/255, green: 0/255, blue: 130/255)) // Dark purple
-                                    .foregroundColor(.white)
-                                    .cornerRadius(10)
-                            }
-                            .padding(.horizontal)
-                            Text("Pick your Avatar")
-                                .bold()
+                        
+                        Text("Avatar Setup")
+                        .font(.largeTitle.bold())
+                        .foregroundColor(.black)
+                        
+                        Image("appIcon")
+                            .resizable()
+                            .aspectRatio(contentMode: .fit)
+                            .frame(width: 150, height: 100)
+                            .clipShape(Circle()) // Optional
+                            .shadow(radius: 5)
+                        
+                        
+                            
                             
                             Text("Setup Progress: 2/3")
-                        }
+                            .font(.title3)
+                            .multilineTextAlignment(.center)
+                            .foregroundColor(.white)
+                            .padding(.horizontal)
+                        
                     }
                     .padding()
                     // TOP
                     VStack {
-                        Text("What does your avatar do?")
-                        Text("Your avatar is a representation of your financial goals. Your avatar is a representation of your financial goals.Your avatar is a representation of your financial goals.")
+                        
+                        Text("Your avatar is a representation of your financial goals. Choose wisely!")
+                            .font(.body)
+                            .foregroundColor(.black)
+                            .multilineTextAlignment(.leading)
+                            .padding()
+                            .background(Color.white.opacity(0.6))
+                            .cornerRadius(12)
+                            .padding(.horizontal)
                     }
-                    .padding()
+                    
                     //MIDDLE - updated scroll view to populate avatars objects, selected avatar object to be highlighted.
                     ScrollView {
                                             LazyVGrid(columns: columns, spacing: 20) {
@@ -77,7 +86,7 @@ struct AvatarView: View {
                                                         Image(avatar.imageName ?? "defaultAvatar")
                                                             .resizable()
                                                             .aspectRatio(contentMode: .fill)
-                                                            .frame(width: 80, height: 120)
+                                                            .frame(width: 110, height: 110)
                                                             .clipShape(RoundedRectangle(cornerRadius: 10))
                                                             .shadow(radius: 5)
                                                             .overlay(
@@ -108,14 +117,14 @@ struct AvatarView: View {
                                     user.avatar = random
                                     saveContext()}
                             }
-                                    .font(.headline)
-                                    .padding()
-                                    .frame(maxWidth: .infinity)
-                                    .background(Color.pink)
-                                    .foregroundColor(.white)
-                                    .cornerRadius(10)
+                            .bold()
+                            .frame(maxWidth: .infinity)
+                            .padding()
+                            .background(Color.pink)
+                            .foregroundColor(.white)
+                                .cornerRadius(10)
                             }
-                            .padding(.horizontal)
+                            
                             
                             Button("Confirm and Continue"){
                                 
@@ -123,12 +132,12 @@ struct AvatarView: View {
                                 
                             }
                             .disabled(user.avatar == nil)
-                                        .font(.headline)
-                                        .padding()
-                                        .frame(maxWidth: .infinity)
-                                        .background(Color(red: 75/255, green: 0/255, blue: 130/255)) // Dark purple
-                                        .foregroundColor(.white)
-                                        .cornerRadius(10)
+                            .bold()
+                            .frame(maxWidth: .infinity)
+                            .padding()
+                            .background(Color.blue)
+                            .foregroundColor(.white)
+                                .cornerRadius(10)
                                 
                             }
                             .padding(.horizontal)
@@ -142,11 +151,12 @@ struct AvatarView: View {
                                         .hidden()
                         }
                         
-                    }
+                    
                     
                 }
-                    .onAppear {
-                    AvatarCreator.creator(in: viewContext)
+        .onAppear {
+            AvatarCreator.creator(in: viewContext)
+        }
             }
         }
     private func saveContext() {
@@ -169,6 +179,20 @@ struct AvatarView_Previews: PreviewProvider {
                 previewUser.selectedGoal = UserGoal.saveMore.rawValue
                 previewUser.termsAccepted = true
                 previewUser.termsAcceptedAt = Date()
+        
+        let avatar1 = AvatarEntity(context: context)
+               avatar1.id = UUID()
+               avatar1.displayName = "Owlbert"
+               avatar1.imageName = "avatar_1"
+
+               let avatar2 = AvatarEntity(context: context)
+               avatar2.id = UUID()
+               avatar2.displayName = "Foxina"
+               avatar2.imageName = "avatar_2"
+
+               previewUser.avatar = avatar1
+               
+
                 try? context.save()
         
         return NavigationView {

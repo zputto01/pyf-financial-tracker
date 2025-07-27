@@ -38,7 +38,7 @@ struct AvatarMessageView: View {
     private var user: UserEntity { users.first! }
 
     private var avatarImageName: String {
-        user.avatar?.imageName ?? "avatar1"
+        user.avatar?.imageName ?? "avatar_1"
     }
     
     

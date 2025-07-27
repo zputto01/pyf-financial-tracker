@@ -21,7 +21,7 @@ enum UserGoal: String, CaseIterable, Identifiable {
         case .none:         return "Select a goal"
         case .saveMore:     return "Save more"
         case .spendLess:    return "Spend less"
-        case .boostLiteracy:return "Boost literacy"
+        case .boostLiteracy:return "Learn about budgeting"
         }
     }
 }

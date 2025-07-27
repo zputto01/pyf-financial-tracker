@@ -44,15 +44,15 @@ class AvatarMessageManager {
         let name = getUserName(context: managedObjectContext)
         switch context {
         case .dashboard(let insights):
-                    if insights.hasOverspending {
-                        return "You've spent more than your budget this month \(name). Let' see how we can get you back on track next month." //Add quiz question link here
-                    } else if insights.savingsProgress >= 1.0 {
-                        return "You've hit your savings target \(name). Excellent work!"
-                    } else if let firstWarning = insights.categoryWarnings.first {
-                        return firstWarning
-                    } else {
-                        return "You're managing your budget well \(name). Keep going!"
-                    }
+            if insights.hasOverspending {
+                return "You've spent more than your budget this month \(name). Let' see how we can get you back on track next month." //Add quiz question link here
+            } else if insights.savingsProgress >= 1.0 {
+                return "You've hit your savings target \(name). Excellent work!"
+            } else if let firstWarning = insights.categoryWarnings.first {
+                return firstWarning
+            } else {
+                return "You're managing your budget well \(name). Keep going!"
+            }
         case .addExpense(let insights):
             if insights.isInFuture {
                 return "⛔️ This expense is dated in the future. Please check \(name)."
