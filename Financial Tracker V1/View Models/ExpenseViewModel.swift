@@ -128,7 +128,7 @@ class ExpenseViewModel: ObservableObject {
     func isValid() -> Bool {
         return amount.isFinite && !amount.isNaN && amount > 0 &&
                    selectedCategory != nil &&
-                   !expensedescription.trimmingCharacters(in: .whitespaces).isEmpty
+                   !expensedescription.trimmingCharacters(in: .whitespaces).isEmpty && date <= Date()
     }
 
     //MARK: Validate check to throw exception
@@ -142,6 +142,10 @@ class ExpenseViewModel: ObservableObject {
         if expensedescription.isEmpty {
             throw ValidationError.missingDescription
         }
+        if date > Date() {
+            throw ValidationError.invalidDate
+        }
+
     }
 
     //Switch case - validation message terminal
@@ -150,6 +154,7 @@ class ExpenseViewModel: ObservableObject {
         case invalidAmount
         case missingCategory
         case missingDescription
+        case invalidDate
 
         var errorDescription: String? {
             switch self {
@@ -159,6 +164,8 @@ class ExpenseViewModel: ObservableObject {
                 return "Please select a category."
             case .missingDescription:
                 return "Expense description is required."
+            case .invalidDate:
+                return "Date cannot be in the future."
             }
         }
     }
@@ -174,6 +181,9 @@ class ExpenseViewModel: ObservableObject {
         }
         if expensedescription.trimmingCharacters(in: .whitespaces).isEmpty {
             return "Please enter a description or company name."
+        }
+        if date > Date() {
+            return "Date cannot be in the future."
         }
         return "Unknown validation error."
     }
