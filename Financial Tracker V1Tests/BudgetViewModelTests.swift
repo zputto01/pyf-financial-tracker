@@ -46,7 +46,8 @@ final class BudgetViewModelTests: XCTestCase {
         let total = viewModel.foodAllocation +
                     viewModel.travelAllocation +
                     viewModel.funAllocation +
-                    viewModel.MiscAllocation
+                    viewModel.MiscAllocation +
+                    viewModel.billsAllocation
         
         XCTAssertEqual(total, remainder, accuracy: 0.01)
     }

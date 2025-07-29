@@ -129,8 +129,16 @@ class DashboardViewModel: ObservableObject {
                 totalSpent += spent
             }
             
+            //Sort categories for chart in alphabetical order
+            let sortedChart = chart.sorted {
+                if $0.category == $1.category {
+                    return $0.type < $1.type
+                }
+                return $0.category < $1.category
+            }
+            
             //Push data to UI
-            self.chartData = chart
+            self.chartData = sortedChart
             self.categorySummaries = summaries
             self.totalAllocated = totalAllocated
             self.totalSpent = totalSpent

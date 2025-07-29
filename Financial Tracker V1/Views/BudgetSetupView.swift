@@ -51,7 +51,7 @@ struct BudgetSetupView: View {
                                 }
                             }
                         // TOP Menu
-                        Text("Budget setup")
+                        Text("Monthly Budget Setup")
                             .font(.largeTitle)
                             .bold()
                         
@@ -61,8 +61,8 @@ struct BudgetSetupView: View {
                             VStack{
                                 HStack {
                                     
-                                    Text("What is your monthly income?")
-                                        .foregroundColor(.white)
+                                    Text("Income?")
+                                        .bold()
                                     TextField("Monthly income", value:$viewModel.monthlyIncome, format: .number)
                                         .keyboardType(.decimalPad)
                                         .padding()
@@ -75,9 +75,9 @@ struct BudgetSetupView: View {
                                     
                                 }
                                 HStack{
-                                    Text("What is your rent/mortgage?")
-                                        .foregroundColor(.white)
-                                    TextField("Rent or mortgage", value:$viewModel.rentMortgage, format: .number)
+                                    Text("Housing?")
+                                        .bold()
+                                    TextField("Monthly Rent or mortgage", value:$viewModel.rentMortgage, format: .number)
                                         .keyboardType(.decimalPad)
                                         .padding()
                                         .background(Color.white)
@@ -86,16 +86,13 @@ struct BudgetSetupView: View {
                                     //Info tip button for monthly rent/mortgage
                                     InfoTipButtonViewV2(topic: .rent)
                                 }
+                                
                                 HStack{
-                                    Text("What is your savings goal?")
-                                        .bold()
-                                    
-                                }
-                                HStack{
-                                    Text("What is your savings goal?")
+                                    Text("Savings goal?")
                                         .bold()
                                     Slider(value: $viewModel.savingsGoalPercentage, in: 10...50, step: 1)
                                     Text("\(Int(viewModel.savingsGoalPercentage))%")
+                                        .bold()
                                     
                                     //Info tip button for savings
                                     InfoTipButtonViewV2(topic: .savingsGoal)
@@ -117,46 +114,61 @@ struct BudgetSetupView: View {
                                     InfoTipButtonViewV2(topic: .categoryAllocation)
                                 }
                             ) {
-                                Chart {
-                                    
-                                    SectorMark(
-                                        angle: .value("Amount", viewModel.foodAllocation),
-                                        innerRadius: .ratio(0.5)
-                                    )
-                                    .foregroundStyle(by: .value("Category", "Food"))
-
-                                    SectorMark(
-                                        angle: .value("Amount", viewModel.travelAllocation),
-                                        innerRadius: .ratio(0.5)
-                                    )
-                                    .foregroundStyle(by: .value("Category", "Travel"))
-
-                                    SectorMark(
-                                        angle: .value("Amount", viewModel.funAllocation),
-                                        innerRadius: .ratio(0.5)
-                                    )
-                                    .foregroundStyle(by: .value("Category", "Fun"))
-                                    
-                                    SectorMark(
-                                        angle: .value("Amount", viewModel.rentMortgage),
-                                        innerRadius: .ratio(0.5)
-                                    )
-                                    .foregroundStyle(by: .value("Category", "Rent/Mortgage"))
-                                    
-                                    SectorMark(
-                                        angle: .value("Amount", viewModel.savingsGoalAmount),
-                                        innerRadius: .ratio(0.5)
-                                    )
-                                    .foregroundStyle(by: .value("Category", "Savings"))
+                                ZStack {
+                                    // Light purple background box
+                                    RoundedRectangle(cornerRadius: 20)
+                                        .fill(Color(red: 0.95, green: 0.90, blue: 1.0))
+                                        .shadow(radius: 5)
+                                        .padding(16)
+                                    Chart {
+                                        
+                                        SectorMark(
+                                            angle: .value("Amount", viewModel.foodAllocation),
+                                            innerRadius: .ratio(0.5)
+                                        )
+                                        .foregroundStyle(by: .value("Category", "Food"))
+                                        
+                                        SectorMark(
+                                            angle: .value("Amount", viewModel.travelAllocation),
+                                            innerRadius: .ratio(0.5)
+                                        )
+                                        .foregroundStyle(by: .value("Category", "Travel"))
+                                        
+                                        SectorMark(
+                                            angle: .value("Amount", viewModel.funAllocation),
+                                            innerRadius: .ratio(0.5)
+                                        )
+                                        .foregroundStyle(by: .value("Category", "Fun"))
+                                        
+                                        SectorMark(
+                                            angle: .value("Amount", viewModel.rentMortgageAllocation),
+                                            innerRadius: .ratio(0.5)
+                                        )
+                                        .foregroundStyle(by: .value("Category", "Housing"))
+                                        
+                                        SectorMark(
+                                            angle: .value("Amount", viewModel.billsAllocation),
+                                            innerRadius: .ratio(0.5)
+                                        )
+                                        .foregroundStyle(by: .value("Category", "Bills"))
+                                        
+                                        SectorMark(
+                                            angle: .value("Amount", viewModel.savingsGoalAmount),
+                                            innerRadius: .ratio(0.5)
+                                        )
+                                        .foregroundStyle(by: .value("Category", "Savings"))
+                                    }
+                                    .chartForegroundStyleScale([
+                                        "Food": .red,
+                                        "Travel": .green,
+                                        "Fun": .orange,
+                                        "Housing": .yellow,
+                                        "Bills": .white,
+                                        "Savings": .blue
+                                    ])
+                                    .frame(height: 200)
+                                    .padding(32)
                                 }
-                                .chartForegroundStyleScale([
-                                    "Food": .red,
-                                    "Travel": .green,
-                                    "Fun": .orange,
-                                    "Rent/Mortgage": .yellow,
-                                    "Savings": .blue
-                                ])
-                                .frame(height: 200)
                             }
                         }
                         .padding()
@@ -165,7 +177,8 @@ struct BudgetSetupView: View {
                         VStack {
                             
                             
-                            Section(header: Text("Category Breakdown")) {
+                            Section(header: Text("Category Breakdown")
+                                .font(.headline)) {
                                 HStack {
                                     Text("Food")
                                     Spacer()
@@ -182,9 +195,14 @@ struct BudgetSetupView: View {
                                     Text("£\(viewModel.funAllocation, specifier: "%.2f")")
                                 }
                                 HStack {
-                                    Text("Rent/Mortgage")
+                                    Text("Housing")
                                     Spacer()
                                     Text("£\(viewModel.rentMortgage, specifier: "%.2f")")
+                                }
+                                HStack {
+                                    Text("Bills")
+                                    Spacer()
+                                    Text("£\(viewModel.billsAllocation, specifier: "%.2f")")
                                 }
                                 HStack {
                                     Text("Savings")

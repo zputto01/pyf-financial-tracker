@@ -15,27 +15,35 @@ struct DualDonutPieChartView: View {
     
     var budget: BudgetEntity?
     var chartData: [DashboardChartData]
-
-        
-        var body: some View {
-            
-            //Split the donut pie chart into 2 different sections, by changing the dept of spent and unspent, together in each category this will equal the budgeted amount
-            Chart {
-                ForEach(chartData) { entry in
-                    SectorMark(
-                        angle: .value("Amount", entry.amount),
-                        innerRadius: .ratio(entry.type == "Spent" ? 0.3 : 0.75),
-                        outerRadius: .ratio(entry.type == "UnSpent" ? 0.8 : 1.0)
-                    )
-                    .foregroundStyle(by: .value("Category", entry.category))
-                    .opacity(entry.amount > 0 ? 1.0 : 0.1)
-                }
+    
+    
+    
+    
+    var body: some View {
+        ZStack {
+               // Light purple background box
+               RoundedRectangle(cornerRadius: 20)
+                   .fill(Color(red: 0.95, green: 0.90, blue: 1.0))
+                   .shadow(radius: 5)
+                   .padding()
+        //Split the donut pie chart into 2 different sections, by changing the dept of spent and unspent, together in each category this will equal the budgeted amount
+        Chart {
+            ForEach(chartData) { entry in
+                SectorMark(
+                    angle: .value("Amount", entry.amount),
+                    innerRadius: .ratio(entry.type == "Spent" ? 0.3 : 0.75),
+                    outerRadius: .ratio(entry.type == "UnSpent" ? 0.8 : 1.0)
+                )
+                .foregroundStyle(by: .value("Category", entry.category))
+                .opacity(entry.amount > 0 ? 1.0 : 0.1)
             }
-            
-            .chartLegend(.visible)
-            .frame(height: 300)
-            .padding()
         }
+        
+        .chartLegend(.visible)
+        .frame(height: 300)
+        .padding(32)
+    }
+}
 }
 //Dummy data to display in preview
 struct DualDonutChartView_Previews: PreviewProvider {

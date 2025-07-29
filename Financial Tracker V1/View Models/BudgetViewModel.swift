@@ -31,7 +31,11 @@ class BudgetViewModel: ObservableObject {
     }
 
     var foodAllocation: Double {
-        return remainingAfterSavingsAndRent * 0.5 //Need to take out hardcoded numbers
+        return remainingAfterSavingsAndRent * 0.4 //Need to take out hardcoded numbers
+    }
+    
+    var billsAllocation: Double {
+        return remainingAfterSavingsAndRent * 0.1
     }
 
     var travelAllocation: Double {
@@ -79,15 +83,17 @@ class BudgetViewModel: ObservableObject {
                     
                     switch name {
                         case "food":
-                            category.allocatedAmount = foodAllocation
+                        category.allocatedAmount = foodAllocation
                         case "fun":
-                            category.allocatedAmount = funAllocation
+                        category.allocatedAmount = funAllocation
                         case "travel":
                         category.allocatedAmount = travelAllocation
-                        case "rentmortgage":
+                        case "housing":
                         category.allocatedAmount = rentMortgageAllocation
                         case "savings":
                         category.allocatedAmount = savingsGoalAmount
+                        case "bills":
+                        category.allocatedAmount = billsAllocation
                         case "miscellaneous":
                         category.allocatedAmount = MiscAllocation
                         default:

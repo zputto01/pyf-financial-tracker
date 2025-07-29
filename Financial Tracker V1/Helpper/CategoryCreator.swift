@@ -13,7 +13,7 @@ import CoreData
 
 struct CategoryCreator {
     
-    static let categories = ["Food", "Travel", "Fun", "RentMortgage", "Savings", "Miscellaneous"]
+    static let categories = ["Food", "Travel", "Fun", "Housing", "Savings", "Bills", "Miscellaneous"]
     
     static func createDefaultCategories(context: NSManagedObjectContext) {
         

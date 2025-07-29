@@ -18,7 +18,8 @@ struct CategorySuggester {
         let rules: [String: [String]] = [
             "Food": ["tesco", "asda", "aldi", "sainsbury", "kfc", "burger", "pizza"],
             "Travel": ["uber", "train", "tfl", "bus", "shell", "bp"],
-            "Fun": ["netflix", "spotify", "cinema", "theatre"]
+            "Fun": ["netflix", "spotify", "cinema", "theatre"],
+            "Bills": ["electricity", "water", "gas", "mobile"]
         ]
         
         //Keyword matching - if the keyword input matches in the above it then matches with the same named category

@@ -43,8 +43,8 @@ class NudgeManager {
             switch topic {
         case .rent:
             return HelpTip(
-                title: "Rent or Mortgage",
-                                message: "Your rent or mortgage is one of your biggest fixed expenses. We use it to determine your essential cost-of-living baseline."
+                title: "Housing",
+                                message: "This is your rent or mortgage, it is one of your biggest fixed expenses. We use it to determine your essential cost-of-living baseline."
                             )
         
             case .monthlyIncome:
