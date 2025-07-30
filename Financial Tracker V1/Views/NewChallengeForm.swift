@@ -71,10 +71,15 @@ struct NewChallengeForm: View {
                 Section(header: Text(type.displayName)) {
                     switch type {
                     case .quiz:
+                        Text("Pick up to 10 questions to test your knowledge!")
+                            .bold()
                         Stepper("Questions: \(intGoal)", value: $intGoal, in: 1...10)
+                        
 
                     case .spending:
                         // Picker for spending category
+                        Text("What category are you going to choose to try and spend less in this month?")
+                            .bold()
                         Picker("Category", selection: $selectedCategoryIndex) {
                             ForEach(categories.indices, id: \.self) { idx in
                                 Text(categories[idx].category ?? "Unknown")
@@ -87,6 +92,8 @@ struct NewChallengeForm: View {
                         }
 
                     case .saving:
+                        Text("Try and save your target savings goal, or more!")
+                            .bold()
                         HStack {
                             Text("Target:")
                             Spacer()

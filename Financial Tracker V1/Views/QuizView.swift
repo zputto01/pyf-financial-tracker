@@ -97,8 +97,9 @@ struct QuizView: View {
                             .frame(maxWidth: .infinity)
                             .background(
                                 RoundedRectangle(cornerRadius: 10)
-                                    .fill(selectedAnswerIndex == index ? Color.blue.opacity(0.6) : Color.gray.opacity(0.2))
+                                    .fill(answerBackgroundColor(for: index))
                             )
+                            .foregroundColor(.black)
                     }
                     .disabled(showExplanation)
                     .shadow(radius: selectedAnswerIndex == index ? 2 : 0)
@@ -130,14 +131,40 @@ struct QuizView: View {
                     .foregroundColor(.white)
                     .cornerRadius(10)
                 }
+                
+                
             }
         }
         .padding()
         
         .navigationTitle("Quiz Challenge")
         
+        
+        
     }
+    
+    //Method to show the correct and wrong answer in different colours
+    private func answerBackgroundColor(for index: Int) -> Color {
+        guard showExplanation else {
+            return selectedAnswerIndex == index ? Color.blue.opacity(0.6) : Color.gray.opacity(0.2)
+        }
+
+        let question = questions[currentQuestionIndex]
+
+        if index == question.correctAnswerIndex {
+            return Color.green.opacity(0.5)
+        } else if index == selectedAnswerIndex {
+            return Color.red.opacity(0.5)
+        } else {
+            return Color.gray.opacity(0.2)
+        }
+    }
+
+    
+
 }
+
+
 
 // MARK: - Preview
 struct QuizView_Previews: PreviewProvider {

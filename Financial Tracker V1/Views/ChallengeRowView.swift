@@ -122,7 +122,7 @@ struct ChallengeRowView: View {
         switch challenge.typeEnum {
         case .quiz: return "questionmark.circle"
         case .spending: return "cart"
-        case .saving: return "piggybank"
+        case .saving: return "banknote"
         }
     }
 
