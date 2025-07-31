@@ -47,7 +47,7 @@ struct AddExpenseView: View {
                                     didLogMessage = true
                                 }
                             }
-                        Text("Log New Expense")
+                        Text("Log Expense or Saving")
                             .font(.largeTitle)
                             .bold()
                         

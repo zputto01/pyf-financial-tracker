@@ -109,7 +109,7 @@ struct ChallengeListView: View {
                 }
                 .scrollContentBackground(.hidden)
                 .listStyle(.insetGrouped)
-                .navigationTitle("Challenges")
+                .navigationTitle("My Challenges")
                 
                 //Add in unlocked rewards list, showing oall rewards that have been unlocked over all time.
                 Section(header: Text("Unlocked Rewards").font(.headline)) {

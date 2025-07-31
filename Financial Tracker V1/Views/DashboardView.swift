@@ -37,7 +37,7 @@ struct DashboardView: View {
                                     }
                     }
                     
-                    Text("Dashboard")
+                    Text("My Dashboard")
                         .font(.largeTitle)
                         .bold()
                     
@@ -54,9 +54,10 @@ struct DashboardView: View {
                         .font(.headline)
                         .padding(.top)
                     
+                    //Updated view to filter out savings, as this is represented in savings progress bar below
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 16) {
-                            ForEach(viewModel.categorySummaries) { summary in
+                            ForEach(viewModel.categorySummaries.filter { $0.category.lowercased() != "savings" }) { summary in
                                 CategoryCardView(summary: summary)
                             }
                         }
@@ -65,7 +66,7 @@ struct DashboardView: View {
                     
                     //MARK: Savings Progress Bard
                     //Implement a bar chart with savings progress
-                    Text("📊 Savings Progress")
+                    
                     SavingsProgressBarView(
                         allocated: viewModel.savingsAllocated,
                         actual: viewModel.savingsSpent
@@ -74,6 +75,8 @@ struct DashboardView: View {
                     //MARK: Spending Donut Chart
                     //Implement dual donut chart with spending and budget for comparison injecting from Dual Donut Pie chart view - for added modularisation.
                     Text("📉 Spending Chart")
+                        .font(.headline)
+                        .padding(.top)
                     DualDonutPieChartView(chartData: viewModel.chartData)
                     
                         .frame(height: 300)
@@ -83,6 +86,8 @@ struct DashboardView: View {
                     //MARK: Most recent expenses - (Max 5)
                     //Pull through the most recent expenses - max 5
                     Text("📅 Recent Expenses List")
+                        .font(.headline)
+                        .padding(.top)
                     ForEach(viewModel.recentExpenses, id: \.self) { expense in
                         VStack(alignment: .leading) {
                             HStack {

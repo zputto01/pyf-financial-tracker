@@ -49,6 +49,35 @@ struct ExpenseListViewV2: View {
                 .background(Color.white)
                 .cornerRadius(8)
                 
+                
+                
+                Divider()
+                
+                //MARK: View added for category card results from selected budget
+                //Removed the savings category card
+                if !viewModel.categorySummaries.isEmpty {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 16) {
+                            ForEach(viewModel.categorySummaries.filter { $0.category.lowercased() != "savings" }, id: \.id) { summary in
+                                CategoryCardView(summary: summary)
+                            }
+                        }
+                        .padding(.horizontal)
+                    }
+                }
+                
+                //Savings bar added
+                if viewModel.savingsAllocated > 0 {
+                    VStack(alignment: .leading, spacing: 8) {
+
+                        SavingsProgressBarView(
+                            allocated: viewModel.savingsAllocated,
+                            actual: viewModel.savingsSpent
+                        )
+                        .padding(.horizontal)
+                    }
+                }
+                
                 // MARK: Category Picker - to filter expenses in the selected budget
                 if let categories = loadCategories(from: selectedBudget), !categories.isEmpty {
                     Picker("Category", selection: $selectedCategory) {
@@ -64,37 +93,38 @@ struct ExpenseListViewV2: View {
                     .shadow(radius: 1)
                 }
                 
-                Divider()
-                
-                //MARK: View added for category card results from selected budget
-                if !viewModel.categorySummaries.isEmpty {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 16) {
-                            ForEach(viewModel.categorySummaries, id: \.id) { summary in
-                                CategoryCardView(summary: summary)
-                            }
-                        }
-                        .padding(.horizontal)
-                    }
-                }
-                
                 // MARK: Expenses List
+                //Text("Swipe left to edit or delete an expense")
                 if let filteredExpenses = filteredExpenses(from: selectedBudget, for: selectedCategory), !filteredExpenses.isEmpty {
                     List {
                         ForEach(filteredExpenses, id: \.objectID) { expense in
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(expense.category ?? "Unknown")
-                                    .bold()
-                                Text("£\(expense.amount, specifier: "%.2f")")
-                                if let desc = expense.expensedescription {
-                                    Text(desc).italic()
+                            HStack {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(expense.expensedescription ?? "Unnamed")
+                                            .font(.subheadline)
+                                            .bold()
+                                            .lineLimit(1)
+
+                                        Text(expense.category ?? "Unknown")
+                                            .font(.caption)
+                                            .foregroundColor(.gray)
+                                    }
+
+                                    Spacer()
+
+                                    VStack(alignment: .trailing, spacing: 2) {
+                                        Text("£\(expense.amount, specifier: "%.2f")")
+                                            .font(.subheadline)
+                                            .bold()
+
+                                        if let date = expense.date {
+                                            Text(date, style: .date)
+                                                .font(.caption2)
+                                                .foregroundColor(.gray)
+                                        }
+                                    }
                                 }
-                                if let date = expense.date {
-                                    Text(date, style: .date)
-                                        .font(.caption)
-                                        .foregroundColor(.gray)
-                                }
-                            }
+                                //.padding(.vertical, 6)
                             
                             //MARK: Swipe actions for editing and deleting expenses
                             .swipeActions(edge: .trailing, allowsFullSwipe: false) {
@@ -126,7 +156,7 @@ struct ExpenseListViewV2: View {
                         .foregroundColor(.gray)
                 }
                 
-                Spacer()
+                //Spacer()
             }
         }
             .onAppear {
@@ -136,7 +166,7 @@ struct ExpenseListViewV2: View {
                     }
                 shouldRefresh.toggle()
             }
-            .navigationTitle("My Expenses")
+            .navigationTitle("My Spending")
             
             //MARK: Sheet loads for editing expense - moves onto edit expense view
             .sheet(item: $selectedExpense) { expense in

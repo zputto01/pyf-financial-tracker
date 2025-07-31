@@ -26,13 +26,13 @@ struct MainTabView: View {
 
                     AddExpenseView(selectedTab: $selectedTab)
                         .tabItem {
-                            Label("Add Expense", systemImage: "plus.circle.fill")
+                            Label("Logging", systemImage: "plus.circle.fill")
                         }
                         .tag(1)
                                
                     ExpenseListViewV2()
                         .tabItem {
-                                        Label("Spending", systemImage: "list.bullet.rectangle")
+                            Label("Spending", systemImage: "list.bullet.rectangle")
                                     }
                         .tag(2)
             ChallengeListView()
