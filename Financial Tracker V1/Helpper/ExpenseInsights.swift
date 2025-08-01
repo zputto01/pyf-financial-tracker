@@ -33,4 +33,6 @@ struct ExpenseInsights {
     var isInFuture: Bool {
         expenseDate > Date()
     }
+    
+    
 }

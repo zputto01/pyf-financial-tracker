@@ -51,13 +51,22 @@ class AvatarMessageManager {
                 return "You've hit your savings target \(name). Excellent work!"
             } else if let firstWarning = insights.categoryWarnings.first {
                 return firstWarning
-            } else {
-                return "You're managing your budget well \(name). Keep going!"
-            }
+            } else{
+                let options = [
+                "You're managing your budget well \(name). Keep going!",
+                "Nice work \(name)! You're staying on track.",
+                "You're doing a great job budgeting, \(name) – keep it up!",
+                "Things are looking good, \(name). Keep watching those pennies!"
+            ]
+            return options.randomElement() ?? "You're doing great, \(name)!"
+        }
         case .addExpense(let insights):
             if insights.isInFuture {
                 return "⛔️ This expense is dated in the future. Please check \(name)."
-            } else if insights.isOverTotalBudget {
+            } else if insights.category == "Savings" {
+                return "💰 Saving money is great! Keep up the good work \(name)."
+            }
+            else if insights.isOverTotalBudget {
                 return "🚫 This expense exceeds your total monthly budget."
             } else if insights.isOverCategoryBudget {
                 return "🚫 This expense is more than you allocated for \(insights.category)."
@@ -80,7 +89,7 @@ class AvatarMessageManager {
             }
         case .challenge(let insights):
             if insights.totalActive == 0 {
-                return "\(name), you don’t have any active challenges. Tap a card above to get started!"
+                return "\(name), you don’t have any active challenges. Tap a card below to get started!"
             } else if insights.nearlyComplete {
                 return "You’re so close to completing a challenge, \(name)! Keep pushing forward!"
             } else if insights.completedCount > 0 {

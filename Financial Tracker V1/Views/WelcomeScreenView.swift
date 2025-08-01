@@ -55,7 +55,7 @@ struct WelcomeScreenView: View {
                             .foregroundColor(.white)
                             .padding(.horizontal)
                         
-                        Text("Pyf is your daily budgeting app. Helping you make sure you never go over your budget. With hand hints and tips from your friendly avatar, you'll be on your way to financial freedom! We even give you a chance to learn more about personal finance. ")
+                        Text("pyf is your daily budgeting app. Helping you make sure you never go over your budget. With hand hints and tips from your friendly avatar, learn more about personal finance. ")
                             .font(.body)
                             .foregroundColor(.black)
                             .multilineTextAlignment(.leading)
@@ -77,14 +77,14 @@ struct WelcomeScreenView: View {
                             Text("What is your name?")
                                 .font(.headline)
                             
-                            TextField("Type something here...", text: $name)
+                            TextField("Type your name...", text: $name)
                                 .padding()
                                 .background(Color.white)
                                 .cornerRadius(8)
                                 .shadow(radius: 2)
                                 .padding(.horizontal)
                         }
-                        Text("What is goal?")
+                        Text("What is goal? (Pick one)")
                             .font(.headline)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         //This GoalOptionRowView - extracted into subview which is updated with goals
