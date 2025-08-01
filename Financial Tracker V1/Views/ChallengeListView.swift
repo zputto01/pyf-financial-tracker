@@ -11,6 +11,10 @@ import CoreData
 //Main challenge view where challenges are displayed that can be selected and edited and where active challenges are listed. Will look to have rewards listed on this page
 struct ChallengeListView: View {
     @Environment(\.managedObjectContext) private var viewContext
+    
+    //Used to hold message from Avatar
+    @State private var challengeMessage: String = ""
+    @State private var didLogMessage = false
 
     // Fetch the current user - just one per app
     @FetchRequest(
@@ -60,12 +64,37 @@ struct ChallengeListView: View {
 
     var body: some View {
         NavigationStack {
+            
             ZStack {
                    
                     Color.purple
                         .ignoresSafeArea()
+                
+               
             
                 VStack(spacing: 16) {
+                    
+                    //Updated to pull in reusable avatar message view and uses the avatar Message Manager to return message dependant on screen context and screen information and context.
+                    let insights = generateChallengeInsights()
+                    let avatarMessage = AvatarMessageManager.message(for: .challenge(insights: insights), in: viewContext)
+
+                    AvatarMessageView(message: avatarMessage)
+                        .onAppear {
+                            if !didLogMessage {
+                                CommsLogger.log(message: avatarMessage, screen: "challenge", context: viewContext)
+                                didLogMessage = true
+                            }
+                        }
+                    
+                    HStack {
+                        Text("My Challenges")
+                            .font(.largeTitle)
+                            .bold()
+                        Spacer()
+                    }
+                    .padding(.horizontal)
+                        
+                    
                     
                     // Horizontal card picker for challenge types, uses challege type card view and new challenge form views
                     if let budget = budget {
@@ -109,7 +138,7 @@ struct ChallengeListView: View {
                 }
                 .scrollContentBackground(.hidden)
                 .listStyle(.insetGrouped)
-                .navigationTitle("My Challenges")
+                
                 
                 //Add in unlocked rewards list, showing oall rewards that have been unlocked over all time.
                 Section(header: Text("Unlocked Rewards").font(.headline)) {
@@ -184,17 +213,19 @@ struct ChallengeListView: View {
                 }
             }
             
-        }
+        
         // Recalcuate challenge amounts when sheet loads
         .onAppear {
             recalcAllChallenges()
-            print("Active challenges count:", activeChallenges.count)
-        }
+            let insights = generateChallengeInsights()
+                challengeMessage = AvatarMessageManager.message(for: .challenge(insights: insights), in: viewContext)
+            }
         // Recalculate challenge when sheet closes
         .onChange(of: showCreateSheet) { newValue in
             if !newValue {
                 recalcAllChallenges()
             }
+        }
             
         }
     }
@@ -286,6 +317,25 @@ struct ChallengeListView: View {
                 try? viewContext.save()
             }
         }
+    
+    //Function to provide insights for the avatar messages on challenge list view 
+    private func generateChallengeInsights() -> ChallengeInsights {
+        let total = allChallenges.filter { $0.user == user }.count
+        let completed = allChallenges.filter { $0.user == user && $0.isCompleted }.count
+        let active = activeChallenges
+        
+        let nearlyDone = active.contains {
+            let goal = $0.goalAmount
+            let progress = $0.currentValue
+            return goal > 0 && (progress / goal) >= 0.75 && !$0.isCompleted
+        }
+
+        return ChallengeInsights(
+            totalActive: active.count,
+            completedCount: completed,
+            nearlyComplete: nearlyDone
+        )
+    }
 }
 
 // MARK: - Preview

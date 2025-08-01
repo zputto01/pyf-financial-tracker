@@ -14,6 +14,9 @@ struct EditExpenseView: View {
 
        @StateObject private var viewModel: ExpenseViewModel
     
+    @State private var didLogMessage = false
+    
+    
 
        // Initalises the the view model state with the existing instance of expense that is being edited, along with categorybudget and budget passing it onto the view model. Removed the load function from expenseViewModel and kept this functionaity in this view.
     init(expense: ExpenseEntity, budget: BudgetEntity?) {
@@ -48,7 +51,9 @@ struct EditExpenseView: View {
            NavigationStack {
                ScrollView {
                        VStack(spacing: 20) {
-                           Text("Edit Expense")
+                                                     
+                           
+                           Text("Edit Expense or Savings")
                                .font(.largeTitle)
                                .bold()
                                

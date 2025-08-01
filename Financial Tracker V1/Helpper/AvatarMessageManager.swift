@@ -11,8 +11,9 @@ import CoreData
 //Enum predefines a set list of screens that can be used for switch/case
 enum ScreenContext {
     case dashboard(insights: DashboardInsights)
-    case addExpense(insights: AddExpenseInsights)
+    case addExpense(insights: ExpenseInsights)
     case budgetSetup(insights: BudgetSetupInsights)
+    case challenge(insights: ChallengeInsights)
     // ...more contexts
 }
 
@@ -76,6 +77,16 @@ class AvatarMessageManager {
                 return "⛔️ Your rent and savings exceed half your income. Adjust to avoid not having enough money for essentials."
             } else {
                 return "✅ You're on track. Let’s break down your budget next."
+            }
+        case .challenge(let insights):
+            if insights.totalActive == 0 {
+                return "\(name), you don’t have any active challenges. Tap a card above to get started!"
+            } else if insights.nearlyComplete {
+                return "You’re so close to completing a challenge, \(name)! Keep pushing forward!"
+            } else if insights.completedCount > 0 {
+                return "Awesome work \(name)! You’ve already completed \(insights.completedCount) challenge(s)."
+            } else {
+                return "Keep going \(name)! You’ve got this 💪"
             }
         }
     }

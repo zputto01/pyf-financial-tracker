@@ -195,16 +195,17 @@ class ExpenseViewModel: ObservableObject {
     }
     
     //Function for Avater Messages for add expense view
-    func generateAddExpenseInsights() -> AddExpenseInsights {
+    func generateAddExpenseInsights() -> ExpenseInsights {
         guard let category = selectedCategory,
               let budget = budget else {
-            return AddExpenseInsights(
+            return ExpenseInsights(
                 amount: amount,
                 category: selectedCategory?.category ?? "Unknown",
                 allocated: 0,
                 spentSoFar: 0,
                 budgetLimit: budget?.monthlyIncome ?? 0,
                 expenseDate: date
+                
             )
         }
         
@@ -215,15 +216,17 @@ class ExpenseViewModel: ObservableObject {
         let expenses = category.expenses as? Set<ExpenseEntity> ?? []
         let spentSoFar = expenses.reduce(0) { $0 + $1.amount }
         
-        return AddExpenseInsights(
+        return ExpenseInsights(
             amount: amount,
             category: category.category ?? "Unknown",
             allocated: category.allocatedAmount,
             spentSoFar: spentSoFar,
             budgetLimit: budgetLimit,
-            expenseDate: date
+            expenseDate: date,
+            
         )
     }
+    
     
     //Rests the add expense fields, so when return to page the last added expense values are not present
     func resetFields() {

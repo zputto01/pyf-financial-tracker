@@ -43,7 +43,7 @@ struct AddExpenseView: View {
                         AvatarMessageView(message: avatarMessage)
                             .onAppear {
                                 if !didLogMessage {
-                                    CommsLogger.log(message: avatarMessage, screen: "budgetSetup", context: viewContext)
+                                    CommsLogger.log(message: avatarMessage, screen: "expense", context: viewContext)
                                     didLogMessage = true
                                 }
                             }
