@@ -23,7 +23,6 @@ final class BudgetViewModelTests: XCTestCase {
         super.tearDown()
     }
 
-    
     func testSavingsGoalAmountCalculation() {
         viewModel.monthlyIncome = 2000
         viewModel.savingsGoalPercentage = 10
@@ -52,15 +51,15 @@ final class BudgetViewModelTests: XCTestCase {
         XCTAssertEqual(total, remainder, accuracy: 0.01)
     }
 
-    func testValidationThrowsOnInvalidIncome() {
-        viewModel.monthlyIncome = 0
-        viewModel.rentMortgage = 800
-        XCTAssertThrowsError(try viewModel.validate())
-    }
-
     func testValidationThrowsOnNegativeRent() {
         viewModel.monthlyIncome = 2000
         viewModel.rentMortgage = -50
+        XCTAssertThrowsError(try viewModel.validate())
+    }
+    
+    func testValidationThrowsOnInvalidIncome() {
+        viewModel.monthlyIncome = 0
+        viewModel.rentMortgage = 800
         XCTAssertThrowsError(try viewModel.validate())
     }
 

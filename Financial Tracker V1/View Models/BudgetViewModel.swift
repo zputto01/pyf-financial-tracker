@@ -21,7 +21,7 @@ class BudgetViewModel: ObservableObject {
     
     
     
-    //MARK: Realtime display of category amounts - before saving budget.
+    //MARK: Realtime display of category amounts - before saving budget. % Figures now based on 50/30/20 rule.
     var savingsGoalAmount: Double {
         return monthlyIncome * (savingsGoalPercentage / 100)
     }
@@ -31,19 +31,19 @@ class BudgetViewModel: ObservableObject {
     }
 
     var foodAllocation: Double {
-        return remainingAfterSavingsAndRent * 0.4 //Need to take out hardcoded numbers
+        return remainingAfterSavingsAndRent * 0.31
     }
     
     var billsAllocation: Double {
-        return remainingAfterSavingsAndRent * 0.1
+        return remainingAfterSavingsAndRent * 0.31
     }
 
     var travelAllocation: Double {
-        return remainingAfterSavingsAndRent * 0.25
+        return remainingAfterSavingsAndRent * 0.13
     }
 
     var funAllocation: Double {
-        return remainingAfterSavingsAndRent * 0.15
+        return remainingAfterSavingsAndRent * 0.25
     }
     
     var MiscAllocation: Double {

@@ -10,13 +10,11 @@ import SwiftUI
 struct EditExpenseView: View {
     
     @Environment(\.managedObjectContext) private var viewContext
-       @Environment(\.dismiss) private var dismiss
-
-       @StateObject private var viewModel: ExpenseViewModel
+    @Environment(\.dismiss) private var dismiss
     
     @State private var didLogMessage = false
-    
-    
+
+    @StateObject private var viewModel: ExpenseViewModel
 
        // Initalises the the view model state with the existing instance of expense that is being edited, along with categorybudget and budget passing it onto the view model. Removed the load function from expenseViewModel and kept this functionaity in this view.
     init(expense: ExpenseEntity, budget: BudgetEntity?) {

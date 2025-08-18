@@ -129,6 +129,12 @@ struct BudgetSetupView: View {
                                         .foregroundStyle(by: .value("Category", "Food"))
                                         
                                         SectorMark(
+                                            angle: .value("Amount", viewModel.MiscAllocation),
+                                            innerRadius: .ratio(0.5)
+                                        )
+                                        .foregroundStyle(by: .value("Category", "Miscellaneous"))
+                                        
+                                        SectorMark(
                                             angle: .value("Amount", viewModel.travelAllocation),
                                             innerRadius: .ratio(0.5)
                                         )
@@ -160,11 +166,13 @@ struct BudgetSetupView: View {
                                     }
                                     .chartForegroundStyleScale([
                                         "Food": .red,
+                                        "Miscellaneous": .gray,
                                         "Travel": .green,
                                         "Fun": .orange,
                                         "Housing": .yellow,
                                         "Bills": .white,
-                                        "Savings": .blue
+                                        "Savings": .blue,
+                                        
                                     ])
                                     .frame(height: 200)
                                     .padding(32)

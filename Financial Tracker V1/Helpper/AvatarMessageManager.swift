@@ -46,7 +46,7 @@ class AvatarMessageManager {
         switch context {
         case .dashboard(let insights):
             if insights.hasOverspending {
-                return "You've spent more than your budget this month \(name). Let' see how we can get you back on track next month." //Add quiz question link here
+                return "You've spent more than your budget this month \(name). Let' see how we can get you back on track next month."
             } else if insights.savingsProgress >= 1.0 {
                 return "You've hit your savings target \(name). Excellent work!"
             } else if let firstWarning = insights.categoryWarnings.first {

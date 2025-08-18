@@ -56,7 +56,7 @@ class ExpenseViewModel: ObservableObject {
         let newExpense = ExpenseEntity(context: context)
         newExpense.expenseID = UUID()
         newExpense.amount = amount
-        //newExpense.category = category
+    
         newExpense.notes = notes
         newExpense.date = date
         newExpense.expensedescription = expensedescription
@@ -106,7 +106,6 @@ class ExpenseViewModel: ObservableObject {
         guard let expenseToUpdate = editingExpense,
                   let selectedCategory = selectedCategory else { return }
         expenseToUpdate.amount = amount
-        //expenseToUpdate.category = category
         expenseToUpdate.notes = notes
         expenseToUpdate.date = date
         expenseToUpdate.expensedescription = expensedescription

@@ -318,7 +318,7 @@ struct ChallengeListView: View {
             }
         }
     
-    //Function to provide insights for the avatar messages on challenge list view 
+    //Function to provide insights for the avatar messages on challenge list view
     private func generateChallengeInsights() -> ChallengeInsights {
         let total = allChallenges.filter { $0.user == user }.count
         let completed = allChallenges.filter { $0.user == user && $0.isCompleted }.count

@@ -99,13 +99,13 @@ struct ChallengeRowView: View {
 
     //MARK: Update all relevant expenses for a challenge
     private func updateProgress() {
-        // Only recalculate for saving - not quizzes
+        // Only recalculate for saving - not quizzes or spending
         guard challenge.typeEnum != .quiz else { return }
         guard challenge.typeEnum != .spending else { return }
         
         let total = expenses.reduce(0.0) { $0 + $1.amount }
         challenge.currentValue = total
-        print("🪙 Savings challenge found \(expenses.count) expenses totaling £\(total)")
+        print(" Savings challenge found \(expenses.count) expenses totaling £\(total)")
 
 
         if total >= challenge.goalAmount {

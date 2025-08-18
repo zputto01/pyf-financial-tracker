@@ -7,7 +7,7 @@
 
 import Foundation
 
-//Class to create quiz question objects, not stored in core data, coded locally for MVP
+//Struct to create quiz question objects, not stored in core data, coded locally for MVP
 struct QuizQuestion: Identifiable {
     let id = UUID()
     let question: String

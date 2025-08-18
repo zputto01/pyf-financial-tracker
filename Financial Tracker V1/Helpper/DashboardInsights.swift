@@ -8,7 +8,8 @@
 import Foundation
 
 
-//Data structure to help power Avatar Messages on the dashboard to give dynamic feedback on the spend vs budget
+//Data structure to help power Avatar Messages on the
+//dashboard to give dynamic feedback on the spend vs budget
 struct DashboardInsights {
     let totalAllocated: Double
     let totalSpent: Double

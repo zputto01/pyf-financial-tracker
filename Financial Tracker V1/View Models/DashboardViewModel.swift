@@ -41,7 +41,9 @@ class DashboardViewModel: ObservableObject {
     @Published var currentBudget: BudgetEntity?
 
     
-    //Split previous previous loadDashboardData function into two functions to allow for historic budget data to be used, rather than just the current month for the dashboard. This function finds the current month and then passes the logic to split the data into the pie chart and category cards, to a helper function called loadDashboardData.
+    //Split previous loadDashboardData function into two functions to allow for historic budget data to be used,
+    //rather than just the current month for the dashboard. This function finds the current month and then passes
+    //the logic to split the data into the pie chart and category cards, to a helper function called loadDashboardData.
     func loadDashboardDataForCurrentMonth(context: NSManagedObjectContext) {
         
         let calendar = Calendar.current
@@ -49,8 +51,6 @@ class DashboardViewModel: ObservableObject {
         //Comparing month in budget with full date in expenses
         let startOfMonth = calendar.date(from: calendar.dateComponents([.year, .month], from: Date()))!
         let endOfMonth = calendar.date(byAdding: DateComponents(month: 1, day: 0), to: startOfMonth)!
-        
-        print("Looking for budgets from \(startOfMonth) to \(endOfMonth)")
         
         //Queries core date for the budget that matches the current month above
         let budgetRequest: NSFetchRequest<BudgetEntity> = BudgetEntity.fetchRequest()
@@ -69,7 +69,8 @@ class DashboardViewModel: ObservableObject {
         }
             
 
-    //This function can now be used to find historic budget data rather than the current budget, so this function can be re-used in the expense list view.
+    //This function can now be used to find historic budget data rather than the current budget,
+    //so this function can be re-used in the expense list view.
     func loadDashboardData(for budget: BudgetEntity, context: NSManagedObjectContext) {
            
         do{
