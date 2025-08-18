@@ -57,7 +57,7 @@ struct AvatarView: View {
                         
                             
                             
-                            Text("Setup Progress: 2/3")
+                            Text("Setup Progress: 2 of 3")
                             .font(.title3)
                             .multilineTextAlignment(.center)
                             .foregroundColor(.white)

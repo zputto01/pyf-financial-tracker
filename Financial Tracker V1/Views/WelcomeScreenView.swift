@@ -31,7 +31,7 @@ struct WelcomeScreenView: View {
                     // TOP Menu
                     VStack(spacing: 4) {
                         
-                            Text("Welcome to pyf")
+                        Text("Welcome to pyf")
                             .font(.largeTitle.bold())
                             .foregroundColor(.white)
                         
@@ -49,13 +49,13 @@ struct WelcomeScreenView: View {
                             .shadow(radius: 5)
                         
                         
-                        Text("Why pay others when you can Pay Yourself First!?")
+                        Text("Setup Progress: 1 of 3")
                             .font(.title3)
                             .multilineTextAlignment(.center)
                             .foregroundColor(.white)
                             .padding(.horizontal)
                         
-                        Text("pyf is your daily budgeting app. Helping you make sure you never go over your budget. With hand hints and tips from your friendly avatar, learn more about personal finance. ")
+                        Text("pyf is your daily budgeting app. With handy hints and tips from your friendly avatar, learn more about personal finance. ")
                             .font(.body)
                             .foregroundColor(.black)
                             .multilineTextAlignment(.leading)
@@ -66,37 +66,46 @@ struct WelcomeScreenView: View {
                     }
                     
                     //MIDDLE
-                    VStack(spacing: 16) {
+                    VStack(alignment: .leading, spacing: 15) {
+                        
+                        
+                        Group{
                         
                         Text("A bit about you!")
                             .font(.largeTitle.bold())
-                            .foregroundColor(.black)
-                
+                            .foregroundColor(.white)
+                        
                         
                         HStack {
                             Text("What is your name?")
-                                .font(.headline)
+                                .foregroundColor(.white)
                             
-                            TextField("Type your name...", text: $name)
-                                .padding()
-                                .background(Color.white)
-                                .cornerRadius(8)
-                                .shadow(radius: 2)
-                                .padding(.horizontal)
                         }
-                        Text("What is goal? (Pick one)")
-                            .font(.headline)
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                        TextField("Type your name...", text: $name)
+                            .padding()
+                            .background(Color.white)
+                            .cornerRadius(10)
+                        
+                        HStack{
+                            
+                            Text("What is goal? (Pick one)")
+                                .foregroundColor(.white)
+                        }
                         //This GoalOptionRowView - extracted into subview which is updated with goals
                         GoalOptionRowView(selectedGoal: $selectedGoal)
+                                .frame(maxWidth: .infinity)
+                                .background(Color.white.opacity(0.6))
+                                .cornerRadius(12)
+                                
                         
                         
                         //Changed to toggle instead of check box better for boolean values
                         Toggle("I agree to the terms and conditions", isOn: $hasAcceptedTerms)
+                            .foregroundColor(.white)
                             .font(.headline)
-                            .tint(.purple)
+                            .tint(.green)
                         
-                      
+                        
                         
                         Button("Confirm & Continue") {
                             // 1) Create user in Core Data
@@ -111,17 +120,19 @@ struct WelcomeScreenView: View {
                             
                             goToAvatar = true
                         }
-                        .bold()
+                        .fontWeight(.bold)
                         .frame(maxWidth: .infinity)
                         .padding()
                         .background(name.isEmpty || selectedGoal == .none || !hasAcceptedTerms ? Color.gray :Color.white)
-                        .foregroundColor(name.isEmpty || selectedGoal == .none || !hasAcceptedTerms ? .white.opacity(0.7) : .blue)
-                            .cornerRadius(10)
+                        .foregroundColor(name.isEmpty || selectedGoal == .none || !hasAcceptedTerms ? .white.opacity(0.7) : .purple)
+                        .cornerRadius(12)
                         
                         //BOTTOM
                         
-                            
-                        }
+                        
+                    }
+                    .padding(.horizontal)
+                }
                     }
                 .navigationDestination(isPresented: $goToAvatar) {
             

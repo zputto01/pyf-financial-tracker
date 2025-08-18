@@ -38,7 +38,7 @@ struct GoalOptionRowView: View {
                         }) {
                             HStack {
                                 Image(systemName: selectedGoal == goal ? "largecircle.fill.circle" : "circle")
-                                    .foregroundColor(selectedGoal == goal ? .blue : .gray)
+                                    .foregroundColor(selectedGoal == goal ? .green : .gray)
                                 Text(goal.displayName)
                                     .foregroundColor(.primary)
                             }

@@ -18,6 +18,8 @@ struct DashboardView: View {
     //Used to ensure recent expenses are up to date even after an expense is edited.
     @State private var refreshID = UUID()
     
+    @Binding var selectedTab: Int
+    
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -47,6 +49,23 @@ struct DashboardView: View {
                         .font(.title3)
                     
                     Divider()
+                    
+                    Button(action: {
+                        selectedTab = 1  // Navigate to 'Logging' tab
+                    }) {
+                        Text("Log Expense or Savings")
+                            .fontWeight(.bold)
+                            .foregroundColor(Color.purple)
+                            .padding()
+                            .frame(maxWidth: .infinity)
+                            .background(Color.white)
+                            .cornerRadius(12)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 12)
+                                    .stroke(Color.purple, lineWidth: 2)
+                            )
+                    }
+                    .padding(.horizontal)
                     
                     //MARK: Category card section
                     //Implement swipable category cards injecting a category card view - for added modulaisation
@@ -183,7 +202,7 @@ struct DashboardView_Previews: PreviewProvider {
         
         
 
-        return DashboardView()
+        return DashboardView(selectedTab: .constant(1))
             .environment(\.managedObjectContext, context)
     }
 }

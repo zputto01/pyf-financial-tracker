@@ -26,6 +26,8 @@ struct BudgetSetupView: View {
     
     @State private var didLogMessage = false
     
+    
+    
     let columns = [
         GridItem(.flexible()),
         GridItem(.flexible()),
@@ -42,7 +44,7 @@ struct BudgetSetupView: View {
                         //Updated to pull in reusable avatar message view and uses the avatar Message Manager to return message dependant on screen context and screen information and context.
                         let insights = viewModel.generateBudgetSetupInsights()
                         let avatarMessage = AvatarMessageManager.message(for: .budgetSetup(insights: insights), in: viewContext)
-
+                        
                         AvatarMessageView(message: avatarMessage)
                             .onAppear {
                                 if !didLogMessage {
@@ -55,64 +57,78 @@ struct BudgetSetupView: View {
                             .font(.largeTitle)
                             .bold()
                         
+                        Spacer()
+                        
+                        Text("Setup Progress: 3 of 3")
+                            .font(.title3)
+                            .multilineTextAlignment(.center)
+                            .foregroundColor(.white)
+                            .padding(.horizontal)
+                        
+                        Spacer()
+                        
                         
                         //MARK: Top block to added information from the user
-                        Group {
-                            VStack{
+                        
+                        VStack(alignment: .leading, spacing: 15){
+                            Group{
+                                
                                 HStack {
                                     
-                                    Text("Income?")
-                                        .bold()
-                                    TextField("Monthly income", value:$viewModel.monthlyIncome, format: .number)
-                                        .keyboardType(.decimalPad)
-                                        .padding()
-                                        .background(Color.white)
-                                        .cornerRadius(10)
-                                    
+                                    Text("Income")
+                                        .foregroundColor(.white)
                                     //Info tip button for monthly income
                                     InfoTipButtonViewV2(topic: .monthlyIncome)
-                                    
-                                    
                                 }
+                                TextField("Monthly income", value:$viewModel.monthlyIncome, format: .number)
+                                    .keyboardType(.decimalPad)
+                                    .padding()
+                                    .background(Color.white)
+                                    .cornerRadius(10)
+                                
+                                
+                                
                                 HStack{
-                                    Text("Housing?")
-                                        .bold()
-                                    TextField("Monthly Rent or mortgage", value:$viewModel.rentMortgage, format: .number)
-                                        .keyboardType(.decimalPad)
-                                        .padding()
-                                        .background(Color.white)
-                                        .cornerRadius(10)
-                                    
+                                    Text("Housing")
+                                        .foregroundColor(.white)
                                     //Info tip button for monthly rent/mortgage
                                     InfoTipButtonViewV2(topic: .rent)
                                 }
+                                TextField("Monthly Rent or mortgage", value:$viewModel.rentMortgage, format: .number)
+                                    .keyboardType(.decimalPad)
+                                    .padding()
+                                    .background(Color.white)
+                                    .cornerRadius(10)
+                                
                                 
                                 HStack{
-                                    Text("Savings goal?")
-                                        .bold()
-                                    Slider(value: $viewModel.savingsGoalPercentage, in: 10...50, step: 1)
-                                    Text("\(Int(viewModel.savingsGoalPercentage))%")
-                                        .bold()
-                                    
+                                    Text("Savings goal")
+                                        .foregroundColor(.white)
                                     //Info tip button for savings
                                     InfoTipButtonViewV2(topic: .savingsGoal)
-                                    
                                 }
+                                Slider(value: $viewModel.savingsGoalPercentage, in: 10...50, step: 1)
+                                Text("\(Int(viewModel.savingsGoalPercentage))%")
+                                    .foregroundColor(.white)
+                                
+                                
+                                
+                                
                             }
+                            .padding(.horizontal)
                         }
-                        .padding()
                         
                         
                         //MARK: Middle shows realtime updates of the pie chart
                         //Pie char based on values input by user and rules used in the logic for assigning % of income to different categories
                         VStack {
                             Section(header:
-                                HStack {
-                                    Text("Budget for \(viewModel.formattedBudgetMonth)")
-                                        .font(.headline)
-                                   // Spacer()
-                                    InfoTipButtonViewV2(topic: .categoryAllocation)
-                                }
+                                        HStack {
+                                Text("Budget for \(viewModel.formattedBudgetMonth)")
+                                    .font(.headline)
+                                // Spacer()
+                                InfoTipButtonViewV2(topic: .categoryAllocation)
+                            }
                             ) {
                                 ZStack {
                                     // Light purple background box
@@ -182,48 +198,63 @@ struct BudgetSetupView: View {
                         .padding()
                         
                         //MARK: Bottom section to sho real time update of amount for each category
+                        
                         VStack {
                             
                             
                             Section(header: Text("Category Breakdown")
                                 .font(.headline)) {
-                                HStack {
-                                    Text("Food")
-                                    Spacer()
-                                    Text("£\(viewModel.foodAllocation, specifier: "%.2f")")
+                                    
+                                    HStack {
+                                        Text("Food")
+                                        Spacer()
+                                        Text("£\(viewModel.foodAllocation, specifier: "%.2f")")
+                                    }
+                                    HStack {
+                                        Text("Misceallaneous")
+                                        Spacer()
+                                        Text("£\(viewModel.MiscAllocation, specifier: "%.2f")")
+                                    }
+                                    HStack {
+                                        Text("Travel")
+                                        Spacer()
+                                        Text("£\(viewModel.travelAllocation, specifier: "%.2f")")
+                                    }
+                                    HStack {
+                                        Text("Fun")
+                                        Spacer()
+                                        Text("£\(viewModel.funAllocation, specifier: "%.2f")")
+                                    }
+                                    HStack {
+                                        Text("Housing")
+                                        Spacer()
+                                        Text("£\(viewModel.rentMortgage, specifier: "%.2f")")
+                                    }
+                                    HStack {
+                                        Text("Bills")
+                                        Spacer()
+                                        Text("£\(viewModel.billsAllocation, specifier: "%.2f")")
+                                    }
+                                    HStack {
+                                        Text("Savings")
+                                        Spacer()
+                                        Text("£\(viewModel.savingsGoalAmount, specifier: "%.2f")")
+                                    }
+                                    
                                 }
-                                HStack {
-                                    Text("Travel")
-                                    Spacer()
-                                    Text("£\(viewModel.travelAllocation, specifier: "%.2f")")
-                                }
-                                HStack {
-                                    Text("Fun")
-                                    Spacer()
-                                    Text("£\(viewModel.funAllocation, specifier: "%.2f")")
-                                }
-                                HStack {
-                                    Text("Housing")
-                                    Spacer()
-                                    Text("£\(viewModel.rentMortgage, specifier: "%.2f")")
-                                }
-                                HStack {
-                                    Text("Bills")
-                                    Spacer()
-                                    Text("£\(viewModel.billsAllocation, specifier: "%.2f")")
-                                }
-                                HStack {
-                                    Text("Savings")
-                                    Spacer()
-                                    Text("£\(viewModel.savingsGoalAmount, specifier: "%.2f")")
-                                }
-                            }
                         }.padding()
+                    
                         
                         
                         //MARK: Save and continue button - checks validation before saving
                         VStack {
                             Button(action: {
+                                //Extra validation to stop invalid budget being saved.
+                                if !viewModel.isValid() {
+                                        validationMessage = viewModel.getValidationMessage()
+                                        showValidationAlert = true
+                                        return
+                                    }
                                 //Checks if passes validation
                                 if let saved = viewModel.saveBudget(context: viewContext) {
                                     print("Budget saved: \(saved)")
@@ -232,7 +263,7 @@ struct BudgetSetupView: View {
                                     navigateToDashboard = true
                                     print("Navigation flag set to TRUE")
                                     } else {
-                                        validationMessage = viewModel.getValidationMessage()
+                                        validationMessage = "Unable to save budget. Please review your inputs."
                                         showValidationAlert = true
                                     }
                             }) {
@@ -240,8 +271,8 @@ struct BudgetSetupView: View {
                                     .font(.headline)
                                     .padding()
                                     .frame(maxWidth: .infinity)
-                                    .background(Color.pink)
-                                    .foregroundColor(.white)
+                                    .background(Color.white)
+                                    .foregroundColor(.purple)
                                     .cornerRadius(10)
                             }
                             .alert("Invalid Input", isPresented: $showValidationAlert) {
@@ -276,7 +307,7 @@ struct BudgetSetupView: View {
     @ViewBuilder
     private func destinationView() -> some View {
         if let budget = savedBudget {
-            DashboardView()
+            DashboardView(selectedTab: .constant(0))
                 .environment(\.managedObjectContext, viewContext)
         } else {
             EmptyView()

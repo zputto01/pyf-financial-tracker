@@ -16,10 +16,20 @@ struct CategorySuggester {
         
         //Keyword matching putting descriptions to categories
         let rules: [String: [String]] = [
-            "Food": ["tesco", "asda", "aldi", "sainsbury", "kfc", "burger", "pizza"],
-            "Travel": ["uber", "train", "tfl", "bus", "shell", "bp"],
-            "Fun": ["netflix", "spotify", "cinema", "theatre"],
-            "Bills": ["electricity", "water", "gas", "mobile"]
+            "Food": ["tesco", "asda", "aldi", "sainsbury", "kfc", "burger", "pizza",
+                     "food", "meal", "lunch", "dinner", "snack", "grocery", "takeaway",
+                     "cafe", "restaurant", "mcdonald", "starbucks", "costacoffee", "deliveroo", "justeat", "ubereats", "subway", "greggs", "pret"],
+            "Travel": ["uber", "train", "tfl", "bus", "shell", "bp", "fuel", "petrol", "ticket","tube", "underground", "rail", "transport", "transportation",
+                       "fare", "flight", "airport", "taxi", "nationalrail", "heathrow", "gatwick", "avanti", "eurostar", "oyster"],
+            "Fun": ["netflix", "spotify", "cinema", "theatre", "movie", "concert", "game",
+                    "games", "pub", "bar", "club", "event", "amc", "odeon", "ticketmaster", "nintendo", "playstation", "steam"],
+            "Housing": ["rent", "mortgage", "lease", "landlord", "deposit", "room", "housing", "zoopla", "rightmove", "letting"],
+            "Savings": [
+                    "savings", "save", "investment", "isa", "vault", "nest", "goal", "transfer", "chip", "monzo", "revolut", "plum", "moneybox"],
+            "Bills": ["electricity", "water", "gas", "mobile", "phone", "tv", "internet", "broadband",
+                      "council", "subscription", "o2", "vodafone", "ee", "sky", "bt", "thameswater", "octopus", "britishgas", "virgin"],
+            "Miscellaneous": [
+                    "gift", "donation", "misc", "random", "unknown", "other", "amazon", "ebay", "shop", "purchase"]
         ]
         
         //Keyword matching - if the keyword input matches in the above it then matches with the same named category

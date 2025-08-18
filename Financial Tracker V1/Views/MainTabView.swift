@@ -18,7 +18,7 @@ struct MainTabView: View {
         TabView(selection: $selectedTab) {
             
             
-                    DashboardView()
+                    DashboardView(selectedTab: $selectedTab)
                         .tabItem {
                             Label("Dashboard", systemImage: "chart.pie.fill")
                         }
