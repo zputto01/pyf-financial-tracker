@@ -16,6 +16,7 @@ struct ExpenseListViewV2: View {
     //ViewModel to pull data for the pie chart and category cards
     @StateObject private var viewModel = DashboardViewModel()
 
+    
     //List of all budgets from core data
     @State private var allBudgets: [BudgetEntity] = []
     
@@ -31,12 +32,30 @@ struct ExpenseListViewV2: View {
     //Boolean to track if expese has been edited for list refresh
     @State private var shouldRefresh: Bool = false
 
+    @State private var didLogMessage = false
+    
     var body: some View {
         NavigationStack {
             ZStack {
                 Color.purple
                     .ignoresSafeArea()
-            VStack(spacing: 20) {
+            VStack(spacing: 10) {
+                
+                //Using avatar messages from dashboard as these produce the most relevant insights.
+                let insights = viewModel.generateInsights()
+                let avatarMessage = AvatarMessageManager.message(for: .dashboard(insights: insights), in: viewContext)
+
+                AvatarMessageView(message: avatarMessage)
+                    .onAppear {
+                        if !didLogMessage {
+                            CommsLogger.log(message: avatarMessage, screen: "spending", context: viewContext)
+                            didLogMessage = true
+                        }
+                    }
+                Text("My Spending")
+                    .font(.largeTitle)
+                    .bold()
+                
                 
                 // MARK: Budget Picker - to select month of the budget
                 Picker("Select Month", selection: $selectedBudget) {
@@ -51,7 +70,7 @@ struct ExpenseListViewV2: View {
                 
                 
                 
-                Divider()
+            
                 
                 //MARK: View added for category card results from selected budget
                 //Removed the savings category card
@@ -152,8 +171,13 @@ struct ExpenseListViewV2: View {
                         .background(Color(.purple))
                         .id(shouldRefresh)
                 } else {
-                    Text("No expenses found.")
-                        .foregroundColor(.gray)
+                    HStack {
+                                    Spacer()
+                                    Text("No expenses found for this category.")
+                                        .foregroundColor(.gray)
+                                    Spacer()
+                                }
+                                .listRowBackground(Color.clear)
                 }
                 
                 //Spacer()
@@ -166,7 +190,7 @@ struct ExpenseListViewV2: View {
                     }
                 shouldRefresh.toggle()
             }
-            .navigationTitle("My Spending")
+            //.navigationTitle("My Spending")
             
             //MARK: Sheet loads for editing expense - moves onto edit expense view
             .sheet(item: $selectedExpense) { expense in
@@ -221,7 +245,7 @@ struct ExpenseListViewV2: View {
             let raw = budget?.categoryBudgets,
             let categoryBudgets = raw as? Set<CategoryBudgetEntity>
         else {
-            return nil
+            return []
         }
 
         var collected: [ExpenseEntity] = []

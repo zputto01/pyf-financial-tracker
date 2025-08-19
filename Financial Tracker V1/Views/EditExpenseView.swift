@@ -12,7 +12,7 @@ struct EditExpenseView: View {
     @Environment(\.managedObjectContext) private var viewContext
     @Environment(\.dismiss) private var dismiss
     
-    @State private var didLogMessage = false
+   // @State private var didLogMessage = false
 
     @StateObject private var viewModel: ExpenseViewModel
 
@@ -56,20 +56,10 @@ struct EditExpenseView: View {
                                .bold()
                                
                            
-                           
-                               HStack {
-                                   Text("Need help logging your expense?")
-                                       .foregroundColor(.white)
-                                   Spacer()
-                                   Image("avatar1")
-                                       .resizable()
-                                       .cornerRadius(10)
-                                       .aspectRatio(contentMode: .fit)
-                                       .frame(width: 100, height: 80)
-                               }
-                               .padding(.horizontal)
                            }
                            .padding(.top)
+                   
+                        Spacer()
 
                           //MARK: Form fileds replicating the code from Add Expense View
                            VStack(alignment: .leading, spacing: 15) {
@@ -155,9 +145,9 @@ struct EditExpenseView: View {
                                    .font(.headline)
                                    .padding()
                                    .frame(maxWidth: .infinity)
-                                   .background(Color.green)
-                                   .foregroundColor(.white)
-                                   .cornerRadius(12)
+                                   .background(Color.white)
+                                   .foregroundColor(.purple)
+                                   .cornerRadius(10)
                            }
                            .padding(.top)
                        }

@@ -143,12 +143,12 @@ struct AddExpenseView: View {
                                 showValidationAlert = true
                             }
                         }) {
-                            Text("Submit Expense")
+                            Text("Submit")
                                 .font(.headline)
                                 .padding()
                                 .frame(maxWidth: .infinity)
-                                .background(Color.pink)
-                                .foregroundColor(.white)
+                                .background(Color.white)
+                                .foregroundColor(.purple)
                                 .cornerRadius(10)
                         }
                         .alert("Invalid Input", isPresented: $showValidationAlert) {
