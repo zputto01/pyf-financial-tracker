@@ -37,8 +37,6 @@ struct BudgetSetupView: View {
         NavigationStack {
             ScrollView {
                 ZStack {
-                    Color.purple
-                        .ignoresSafeArea() // Make it extend behind status bar and notch
                     VStack {
                         
                         //Updated to pull in reusable avatar message view and uses the avatar Message Manager to return message dependant on screen context and screen information and context.
@@ -299,6 +297,7 @@ struct BudgetSetupView: View {
                         .padding()
                     }
                 }
+            .background(Color.purple)
             }.onAppear {
                 print("📱 BudgetSetupView appeared")
             }

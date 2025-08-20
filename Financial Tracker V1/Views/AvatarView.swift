@@ -135,8 +135,8 @@ struct AvatarView: View {
                             .bold()
                             .frame(maxWidth: .infinity)
                             .padding()
-                            .background(Color.blue)
-                            .foregroundColor(.white)
+                            .background(Color.white)
+                            .foregroundColor(.purple)
                                 .cornerRadius(10)
                                 
                             }

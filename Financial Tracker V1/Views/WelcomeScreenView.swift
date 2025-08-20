@@ -16,6 +16,7 @@ struct WelcomeScreenView: View {
     @State private var selectedGoal: UserGoal = .none
     @State private var hasAcceptedTerms = false
     @State private var goToAvatar = false
+    @State private var showTerms = false
     
 
     
@@ -98,13 +99,35 @@ struct WelcomeScreenView: View {
                                 .cornerRadius(12)
                                 
                         
+                                        
                         
-                        //Changed to toggle instead of check box better for boolean values
-                        Toggle("I agree to the terms and conditions", isOn: $hasAcceptedTerms)
-                            .foregroundColor(.white)
-                            .font(.headline)
-                            .tint(.green)
-                        
+                            
+                            // Updated terms and conditions, with link to a page that has the T&Cs on.
+                        HStack(spacing: 8) {
+                            Toggle("", isOn: $hasAcceptedTerms)
+                                .labelsHidden()
+                                .tint(.green)
+
+                            Button {
+                                    showTerms = true
+                                    } label: {
+                                        Text("I agree to the terms and conditions")
+                                                .font(.headline)
+                                                .bold()
+                                                .underline()
+                                                .multilineTextAlignment(.leading)
+                                                .fixedSize(horizontal: false, vertical: true)
+                                            }
+                                            .buttonStyle(.plain)
+                                            .foregroundColor(.white)
+                                                        
+                                            Spacer()
+                                                        
+                                            }
+                                            .frame(maxWidth: .infinity, alignment: .leading)
+                                            .sheet(isPresented: $showTerms) {
+                                                TermsAndConditionsView()
+                                            }
                         
                         
                         Button("Confirm & Continue") {
