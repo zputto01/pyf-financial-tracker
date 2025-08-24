@@ -35,7 +35,7 @@ class BudgetViewModel: ObservableObject {
     }
     
     var billsAllocation: Double {
-        return remainingAfterSavingsAndRent * 0.31
+        return remainingAfterSavingsAndRent * 0.26
     }
 
     var travelAllocation: Double {
@@ -43,7 +43,7 @@ class BudgetViewModel: ObservableObject {
     }
 
     var funAllocation: Double {
-        return remainingAfterSavingsAndRent * 0.25
+        return remainingAfterSavingsAndRent * 0.2
     }
     
     var MiscAllocation: Double {

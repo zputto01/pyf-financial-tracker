@@ -7,6 +7,8 @@
 
 import SwiftUI
 
+//START
+
 struct QuizView: View {
     @Environment(\.managedObjectContext) private var viewContext
     @ObservedObject var challenge: ChallengeEntity
@@ -33,6 +35,11 @@ struct QuizView: View {
     @State private var questions: [QuizQuestion]
     
     @Environment(\.presentationMode) var presentationMode
+    
+    
+    private var isLastQuestion: Bool {
+        currentQuestionIndex == questions.count - 1
+    }
     
     var body: some View {
         VStack(spacing: 20) {
@@ -84,11 +91,7 @@ struct QuizView: View {
                         
                         if index == question.correctAnswerIndex {
                             challenge.currentValue += 1
-                            if challenge.currentValue >= challenge.goalAmount {
-                                challenge.isCompleted = true
-                                RewardEntity.assignReward(to: challenge, in: viewContext)
-                                quizCompleted = true
-                            }
+                            
                             try? viewContext.save()
                         }
                     }) {
@@ -117,15 +120,22 @@ struct QuizView: View {
                         .foregroundColor(.secondary)
                         .padding(.top, 4)
                     
-                    Button("Next") {
-                        selectedAnswerIndex = nil
-                        showExplanation = false
-                        if currentQuestionIndex < questions.count - 1 {
-                            currentQuestionIndex += 1
-                        } else {
-                            quizCompleted = true
+                    //When it comes to the last question - stops the screen going straight to the completed page, and shows the explanation with a 'Finish' button before going to the completed page.
+                    Button(isLastQuestion ? "Finish" : "Next") {
+                            selectedAnswerIndex = nil
+                            showExplanation = false
+
+                            if !isLastQuestion {
+                                currentQuestionIndex += 1
+                            } else {
+                                challenge.isCompleted = true
+                                if challenge.currentValue >= challenge.goalAmount {
+                                    RewardEntity.assignReward(to: challenge, in: viewContext)
+                                }
+                                try? viewContext.save()
+                                quizCompleted = true
+                            }
                         }
-                    }
                     .padding()
                     .background(Color.green)
                     .foregroundColor(.white)
@@ -136,6 +146,7 @@ struct QuizView: View {
             }
         }
         .padding()
+        
         
         .navigationTitle("Quiz Challenge")
         

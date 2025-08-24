@@ -128,10 +128,14 @@ struct NewChallengeForm: View {
                         dismiss()
                     }
                 }
+                
             }
+            
         }
         
+        
     }
+        
 
     //MARK: Validaton logic added
     private var formIsValid: Bool {

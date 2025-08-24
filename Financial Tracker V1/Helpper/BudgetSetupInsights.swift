@@ -23,6 +23,5 @@ struct BudgetSetupInsights {
     }
     
     var startState: Bool {
-        income == rent
-    }
+        income == 0 || rent == 0    }
 }

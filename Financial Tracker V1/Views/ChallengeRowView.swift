@@ -8,6 +8,9 @@
 import SwiftUI
 import CoreData
 
+
+
+
 //MARK: reusable view that presents the active challenges, with progress.
 struct ChallengeRowView: View {
     @Environment(\.managedObjectContext) private var viewContext
