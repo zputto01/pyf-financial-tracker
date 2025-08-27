@@ -55,6 +55,7 @@ struct ExpenseListViewV2: View {
                 Text("My Spending")
                     .font(.largeTitle)
                     .bold()
+                    
                 
                 
                 // MARK: Budget Picker - to select month of the budget

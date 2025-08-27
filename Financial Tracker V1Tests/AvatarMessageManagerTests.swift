@@ -19,19 +19,17 @@ final class AvatarMessageManagerTests: XCTestCase {
     
     override func setUp() {
             super.setUp()
-            context = PersistenceController.preview.container.viewContext
+            context = PersistenceController.shared.container.viewContext
 
-            // Wipe any existing UserEntity in the preview container
-            let req: NSFetchRequest<UserEntity> = UserEntity.fetchRequest()
-            if let existing = try? context.fetch(req) {
-                existing.forEach { context.delete($0) }
-            }
-
-            // Insert a known user so messages include the name
             let u = UserEntity(context: context)
             u.name = "Zack"
             try? context.save()
         }
+    
+    override func tearDown() {
+        context = nil
+        super.tearDown()
+    }
     
     //MARK: Test Dashboard avatar message context
     

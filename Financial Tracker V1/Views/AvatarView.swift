@@ -92,7 +92,7 @@ struct AvatarView: View {
                                                             .overlay(
                                                                 RoundedRectangle(cornerRadius: 10)
                                                                     .stroke(
-                                                                        user.avatar == avatar ? Color.blue : Color.clear,
+                                                                        user.avatar == avatar ? Color.green : Color.clear,
                                                                         lineWidth: 3
                                                                     )
                                                             )

@@ -35,10 +35,10 @@ struct AvatarMessageView: View {
       
     ) private var users: FetchedResults<UserEntity>
 
-    private var user: UserEntity { users.first! }
+    private var user: UserEntity? { users.first }
 
     private var avatarImageName: String {
-        user.avatar?.imageName ?? "avatar_1"
+        user?.avatar?.imageName ?? "avatar_1"
     }
     
     
