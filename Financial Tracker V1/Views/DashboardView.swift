@@ -110,17 +110,20 @@ struct DashboardView: View {
                     ForEach(viewModel.recentExpenses, id: \.self) { expense in
                         VStack(alignment: .leading) {
                             HStack {
-                                Text(expense.category ?? "Unknown")
+                                Text(expense.expensedescription ?? "")
                                     .bold()
                                 Spacer()
                                 Text("£\(expense.amount, specifier: "%.2f")")
                             }
-                            Text(expense.expensedescription ?? "")
-                                .font(.subheadline)
-                                .foregroundColor(.secondary)
-                            Text(expense.date ?? Date(), style: .date)
-                                .font(.caption)
-                                .foregroundColor(.gray)
+                            HStack{
+                                Text(expense.category ?? "Unknown")
+                                    .font(.subheadline)
+                                    .foregroundColor(.secondary)
+                                Spacer()
+                                Text(expense.date ?? Date(), style: .date)
+                                    .font(.caption)
+                                    .foregroundColor(.gray)
+                            }
                         }
                         .padding()
                         .background(Color.white)

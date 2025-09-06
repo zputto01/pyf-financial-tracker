@@ -56,7 +56,6 @@ class DashboardViewModel: ObservableObject {
         let budgetRequest: NSFetchRequest<BudgetEntity> = BudgetEntity.fetchRequest()
         budgetRequest.predicate = NSPredicate(format: "month >= %@ AND month < %@", startOfMonth as NSDate, endOfMonth as NSDate)
 
-        //Print to test how many budget entities created, to check Budget Replicator is working.
         do {
                 if let budget = try context.fetch(budgetRequest).first {
                     loadDashboardData(for: budget, context: context)
@@ -110,12 +109,12 @@ class DashboardViewModel: ObservableObject {
                     .filter { $0.category?.lowercased() == categoryName.lowercased() }
                     .reduce(0.0) { $0 + $1.amount }
 
-                //Calculates what is left from the allocated after spent
-                let unspent = max(allocated - spent, 0.0)
-                let remaining = unspent
+                //Calculates what is left from the allocated after spent - but ensure unspent is not negative and stop overspending from changing the pie chart
+                let clampedSpent = min(spent, allocated)
+                    let unspent = max(allocated - spent, 0.0)
 
                 // Pie chart slices for spent and unspent
-                chart.append(DashboardChartData(category: categoryName, type: "Spent", amount: spent))
+                chart.append(DashboardChartData(category: categoryName, type: "Spent", amount: clampedSpent))
                 chart.append(DashboardChartData(category: categoryName, type: "Unspent", amount: unspent))
 
                 // Swipeable card data
@@ -123,7 +122,7 @@ class DashboardViewModel: ObservableObject {
                     category: categoryName,
                     allocated: allocated,
                     spent: spent,
-                    remaining: remaining
+                    remaining: unspent
                 ))
 
                 totalAllocated += allocated
@@ -150,10 +149,16 @@ class DashboardViewModel: ObservableObject {
         }
     }
     
-    //Function to load the 5 most recent expenses using the expense entity
+    //Function to load the 5 most recent expenses using the expense entity - updated with month search, only current month expenses pulled through.
     func loadRecentExpenses(context: NSManagedObjectContext) {
+        
+        let calendar = Calendar.current
+        let startOfMonth = calendar.date(from: calendar.dateComponents([.year, .month], from: Date()))!
+        let endOfMonth = calendar.date(byAdding: .month, value: 1, to: startOfMonth)!
+        
         context.refreshAllObjects()
         let request: NSFetchRequest<ExpenseEntity> = ExpenseEntity.fetchRequest()
+        request.predicate = NSPredicate(format: "date >= %@ AND date < %@", startOfMonth as NSDate, endOfMonth as NSDate)
         request.sortDescriptors = [NSSortDescriptor(keyPath: \ExpenseEntity.date, ascending: false)]
         request.fetchLimit = 5
         

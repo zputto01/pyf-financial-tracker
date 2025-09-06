@@ -253,16 +253,13 @@ struct BudgetSetupView: View {
                                         showValidationAlert = true
                                         return
                                     }
-                                //Checks if passes validation
+                                //If validation passes executes this block
                                 if let saved = viewModel.saveBudget(context: viewContext) {
                                     print("Budget saved: \(saved)")
                                     savedBudget = saved
                                     hasCompletedBudgetSetup = true
                                     navigateToDashboard = true
                                     print("Navigation flag set to TRUE")
-                                    } else {
-                                        validationMessage = "Unable to save budget. Please review your inputs."
-                                        showValidationAlert = true
                                     }
                             }) {
                                 Text("Confirm & Continue")

@@ -21,6 +21,8 @@ class ExpenseViewModel: ObservableObject {
     @Published var editingExpense: ExpenseEntity?
     @Published var budget: BudgetEntity?
     
+    @Published var showMissingBudgetAlert = false
+    
     
     
 
@@ -65,9 +67,33 @@ class ExpenseViewModel: ObservableObject {
         let selectedCategoryID = selectedCategory.objectID
 
         do {
-            let freshCategory = try context.existingObject(with: selectedCategoryID) as? CategoryBudgetEntity
-            newExpense.categoryBudget = freshCategory
-            newExpense.category = freshCategory?.category
+            // Search for month the expense is dated is logged in
+            let calendar = Calendar.current
+            let startOfExpenseMonth = calendar.date(from: calendar.dateComponents([.year, .month], from: date))!
+            let endOfExpenseMonth = calendar.date(byAdding: .month, value: 1, to: startOfExpenseMonth)!
+
+            // Fetch the budget that matches the month of the expense
+            let budgetRequest: NSFetchRequest<BudgetEntity> = BudgetEntity.fetchRequest()
+            budgetRequest.predicate = NSPredicate(format: "month >= %@ AND month < %@", startOfExpenseMonth as NSDate, endOfExpenseMonth as NSDate)
+
+            if let matchingBudget = try context.fetch(budgetRequest).first {
+                
+            // Find the matching category in that budget
+            if let categoryBudgets = matchingBudget.categoryBudgets as? Set<CategoryBudgetEntity>,
+            let matchedCategory = categoryBudgets.first(where: { $0.category == selectedCategory.category }) {
+                    
+            newExpense.categoryBudget = matchedCategory
+            newExpense.category = matchedCategory.category
+            } else {
+                print("Category not found in selected budget.")
+                }
+            } else {
+                print("No budget found for the expense’s date.")
+                DispatchQueue.main.async {
+                       self.showMissingBudgetAlert = true
+                }
+                   return
+            }
         } catch {
             print("Failed to fetch fresh category from context: \(error)")
         }
@@ -111,8 +137,31 @@ class ExpenseViewModel: ObservableObject {
         expenseToUpdate.expensedescription = expensedescription
         expenseToUpdate.category = selectedCategory.category
         expenseToUpdate.categoryBudget = selectedCategory
+        
+        //Update based on saveExpense() to find month of the expense as this may change during update, and save to the updated months budget
+           let calendar = Calendar.current
+           let startOfExpenseMonth = calendar.date(from: calendar.dateComponents([.year, .month], from: date))!
+           let endOfExpenseMonth = calendar.date(byAdding: .month, value: 1, to: startOfExpenseMonth)!
 
-        do {
+           let budgetRequest: NSFetchRequest<BudgetEntity> = BudgetEntity.fetchRequest()
+           budgetRequest.predicate = NSPredicate(format: "month >= %@ AND month < %@", startOfExpenseMonth as NSDate, endOfExpenseMonth as NSDate)
+
+           do {
+               if let matchingBudget = try context.fetch(budgetRequest).first {
+                   if let categoryBudgets = matchingBudget.categoryBudgets as? Set<CategoryBudgetEntity>,
+                      let matchedCategory = categoryBudgets.first(where: { $0.category == selectedCategory.category }) {
+                       
+                       expenseToUpdate.categoryBudget = matchedCategory
+                       expenseToUpdate.category = matchedCategory.category
+                   } else {
+                       print("Matching category not found in selected month’s budget.")
+                   }
+               } else {
+                   print("No budget found for the new date.")
+                   context.rollback()
+               }
+
+        
             try validate()
             try context.save()
             print("Expense updated successfully.")

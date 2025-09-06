@@ -20,17 +20,12 @@ struct AddExpenseView: View {
     @State private var showValidationAlert = false
     @State private var validationMessage = ""
     
+    @State private var showMissingBudgetAlert = false
+    
     @State private var didLogMessage = false
     
     @Binding var selectedTab: Int
-    
-    //    init(viewModel: ExpenseViewModel) {
-    //            _viewModel = StateObject(wrappedValue: viewModel)
-    //        }
-    
-    // START let categories = ["Test1", "Test2", "Test3"]
-    
-    
+
         var body: some View {
             NavigationStack {
                 ScrollView {
@@ -134,8 +129,7 @@ struct AddExpenseView: View {
                         Button(action: {
                             if viewModel.isValid() {
                                 viewModel.saveExpense(context: viewContext)
-//                                print("Navigating with budget:", budget, " – monthlyIncome:", budget.monthlyIncome)
-                                viewModel.resetFields() // Optional: clear form
+                                viewModel.resetFields() // Clear form
                                 selectedTab = 0 // Switch to Dashboard tab
                                 navigateToList = true
                             } else {
@@ -156,12 +150,12 @@ struct AddExpenseView: View {
                         } message: {
                             Text(validationMessage)
                         }
+                        .alert("No Budget Found", isPresented: $showMissingBudgetAlert) { //NEW
+                            Button("OK", role: .cancel) { }
+                        } message: {
+                            Text("You can't log an expense for this month. Expenses can only be logged for the months after you setup the pyf app.")
+                        }
                         .padding(.horizontal)
-                        
-                         //Hidden NavigationLink to list
-//                        NavigationLink(destination: DashboardView().environment(\.managedObjectContext, viewContext), isActive: $navigateToList) {
-//                            EmptyView()
-//                        }
                         
                         Spacer().frame(height: 100) // Ensures space for keyboard
                     }
@@ -178,6 +172,14 @@ struct AddExpenseView: View {
 //                    if let budget = viewModel.budget {
 //                        viewModel.loadCategories(for: budget)
                     //}
+                    
+                    
+                }
+                .onReceive(viewModel.$showMissingBudgetAlert) { show in
+                    if show {
+                        self.showMissingBudgetAlert = true
+                        viewModel.showMissingBudgetAlert = false
+                    }
                 }
                 .onDisappear {
 

@@ -16,7 +16,7 @@ struct DashboardInsights {
     let savingsProgress: Double
     let categoryWarnings: [String] 
     
-    // Optional helper for future use
+   
     var hasOverspending: Bool {
         totalSpent > totalAllocated
     }

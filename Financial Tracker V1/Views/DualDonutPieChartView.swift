@@ -29,6 +29,8 @@ struct DualDonutPieChartView: View {
         //Split the donut pie chart into 2 different sections, by changing the dept of spent and unspent, together in each category this will equal the budgeted amount
         Chart {
             ForEach(chartData) { entry in
+                
+                
                 SectorMark(
                     angle: .value("Amount", entry.amount),
                     innerRadius: .ratio(entry.type == "Spent" ? 0.3 : 0.75),

@@ -12,6 +12,7 @@ struct EditExpenseView: View {
     @Environment(\.managedObjectContext) private var viewContext
     @Environment(\.dismiss) private var dismiss
     
+    @State private var showMissingBudgetAlert = false
    // @State private var didLogMessage = false
 
     @StateObject private var viewModel: ExpenseViewModel
@@ -149,6 +150,7 @@ struct EditExpenseView: View {
                                    .foregroundColor(.purple)
                                    .cornerRadius(10)
                            }
+                   
                            .padding(.top)
                        }
                        .background(Color.purple)
