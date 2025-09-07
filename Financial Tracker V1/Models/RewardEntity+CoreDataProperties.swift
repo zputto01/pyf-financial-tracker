@@ -16,7 +16,7 @@ extension RewardEntity {
         return NSFetchRequest<RewardEntity>(entityName: "RewardEntity")
     }
 
-    @NSManaged public var id: UUID?
+    @NSManaged public var id: UUID
     @NSManaged public var name: String?
     @NSManaged public var rewardDesc: String?
     @NSManaged public var imageName: String?

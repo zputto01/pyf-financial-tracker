@@ -23,13 +23,20 @@ extension RewardEntity {
         reward.user = challenge.user //Links the reward to user
 
         challenge.reward = reward
+        challenge.rewardUnlock = true
 
-        try? context.save()
-        
-        print("Reward created for challenge: \(challenge.challengeDescription ?? "Unknown")")
-
-    }
-}
+                if context.hasChanges {
+                    do {
+                        try context.save()
+                        print("✅ Reward created and saved for challenge: \(challenge.challengeDescription ?? "Unknown")")
+                    } catch {
+                        print("❌ Failed to save reward: \(error.localizedDescription)")
+                    }
+                } else {
+                    print("⚠️ No changes to save in context.")
+                }
+            }
+        }
 
 // Allows SwiftUI Lists to iterate over RewardEntity
 extension RewardEntity: Identifiable {}

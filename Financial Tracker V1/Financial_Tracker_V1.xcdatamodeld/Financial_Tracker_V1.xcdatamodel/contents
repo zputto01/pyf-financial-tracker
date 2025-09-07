@@ -1,38 +1,38 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <model type="com.apple.IDECoreDataModeler.DataModel" documentVersion="1.0" lastSavedToolsVersion="23788.4" systemVersion="24G90" minimumToolsVersion="Automatic" sourceLanguage="Swift" userDefinedModelVersionIdentifier="">
     <entity name="AvatarEntity" representedClassName="AvatarEntity" syncable="YES">
-        <attribute name="displayName" attributeType="String" defaultValueString="&quot;&quot;"/>
-        <attribute name="id" attributeType="UUID" usesScalarValueType="NO"/>
-        <attribute name="imageName" attributeType="String"/>
+        <attribute name="displayName" optional="YES" attributeType="String" defaultValueString="&quot;&quot;"/>
+        <attribute name="id" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="imageName" optional="YES" attributeType="String"/>
         <relationship name="user" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="UserEntity" inverseName="avatar" inverseEntity="UserEntity"/>
     </entity>
     <entity name="BudgetEntity" representedClassName="BudgetEntity" syncable="YES">
         <attribute name="budgetID" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
         <attribute name="month" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
-        <attribute name="monthlyIncome" optional="YES" attributeType="Double" defaultValueString="0.0" usesScalarValueType="YES"/>
-        <attribute name="rentMortgage" optional="YES" attributeType="Double" defaultValueString="0.0" usesScalarValueType="YES"/>
-        <attribute name="savingsGoalPercentage" optional="YES" attributeType="Integer 64" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="monthlyIncome" attributeType="Double" defaultValueString="0.0" usesScalarValueType="YES"/>
+        <attribute name="rentMortgage" attributeType="Double" defaultValueString="0.0" usesScalarValueType="YES"/>
+        <attribute name="savingsGoalPercentage" attributeType="Integer 64" defaultValueString="0" usesScalarValueType="YES"/>
         <relationship name="categoryBudgets" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="CategoryBudgetEntity" inverseName="budget" inverseEntity="CategoryBudgetEntity"/>
     </entity>
     <entity name="CategoryBudgetEntity" representedClassName="CategoryBudgetEntity" syncable="YES">
-        <attribute name="allocatedAmount" optional="YES" attributeType="Double" defaultValueString="0.0" usesScalarValueType="YES"/>
+        <attribute name="allocatedAmount" attributeType="Double" defaultValueString="0.0" usesScalarValueType="YES"/>
         <attribute name="category" optional="YES" attributeType="String"/>
         <attribute name="categoryIcon" optional="YES" attributeType="String"/>
-        <attribute name="progress" optional="YES" attributeType="Double" defaultValueString="0.0" usesScalarValueType="YES"/>
+        <attribute name="progress" attributeType="Double" defaultValueString="0.0" usesScalarValueType="YES"/>
         <relationship name="budget" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="BudgetEntity" inverseName="categoryBudgets" inverseEntity="BudgetEntity"/>
         <relationship name="expenses" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="ExpenseEntity" inverseName="categoryBudget" inverseEntity="ExpenseEntity"/>
     </entity>
     <entity name="ChallengeEntity" representedClassName="ChallengeEntity" syncable="YES">
-        <attribute name="challengeDescription" attributeType="String"/>
+        <attribute name="challengeDescription" optional="YES" attributeType="String"/>
         <attribute name="currentValue" attributeType="Double" defaultValueString="0" usesScalarValueType="YES"/>
         <attribute name="endDate" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
         <attribute name="goalAmount" attributeType="Double" defaultValueString="0" usesScalarValueType="YES"/>
-        <attribute name="id" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="id" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
         <attribute name="isCompleted" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
         <attribute name="rewardUnlock" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
-        <attribute name="startDate" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="startDate" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
         <attribute name="targetCategory" optional="YES" attributeType="String"/>
-        <attribute name="type" attributeType="String" defaultValueString="&quot;quiz&quot;"/>
+        <attribute name="type" optional="YES" attributeType="String" defaultValueString="&quot;quiz&quot;"/>
         <relationship name="reward" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="RewardEntity" inverseName="challenge" inverseEntity="RewardEntity"/>
         <relationship name="user" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="UserEntity" inverseName="challenges" inverseEntity="UserEntity"/>
     </entity>
@@ -44,9 +44,9 @@
     </entity>
     <entity name="ExpenseEntity" representedClassName="ExpenseEntity" syncable="YES">
         <attribute name="amount" attributeType="Double" defaultValueString="0" usesScalarValueType="YES"/>
-        <attribute name="category" attributeType="String"/>
-        <attribute name="date" attributeType="Date" usesScalarValueType="NO"/>
-        <attribute name="expensedescription" attributeType="String"/>
+        <attribute name="category" optional="YES" attributeType="String"/>
+        <attribute name="date" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="expensedescription" optional="YES" attributeType="String"/>
         <attribute name="expenseID" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
         <attribute name="notes" optional="YES" attributeType="String"/>
         <relationship name="categoryBudget" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="CategoryBudgetEntity" inverseName="expenses" inverseEntity="CategoryBudgetEntity"/>
@@ -55,11 +55,11 @@
         <attribute name="timestamp" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
     </entity>
     <entity name="RewardEntity" representedClassName="RewardEntity" syncable="YES">
-        <attribute name="category" attributeType="String"/>
+        <attribute name="category" optional="YES" attributeType="String"/>
         <attribute name="id" attributeType="UUID" usesScalarValueType="NO"/>
-        <attribute name="imageName" attributeType="String"/>
-        <attribute name="name" attributeType="String" defaultValueString="&quot;&quot;"/>
-        <attribute name="rewardDesc" attributeType="String" defaultValueString="&quot;&quot;"/>
+        <attribute name="imageName" optional="YES" attributeType="String"/>
+        <attribute name="name" optional="YES" attributeType="String" defaultValueString="&quot;&quot;"/>
+        <attribute name="rewardDesc" optional="YES" attributeType="String" defaultValueString="&quot;&quot;"/>
         <attribute name="unlockDate" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
         <attribute name="unlocked" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
         <relationship name="challenge" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="ChallengeEntity" inverseName="reward" inverseEntity="ChallengeEntity"/>
@@ -67,11 +67,11 @@
     </entity>
     <entity name="UserEntity" representedClassName="UserEntity" syncable="YES">
         <attribute name="avatarID" optional="YES" attributeType="String"/>
-        <attribute name="dateJoined" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="dateJoined" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
         <attribute name="id" attributeType="UUID" usesScalarValueType="NO"/>
         <attribute name="literacyScore" attributeType="Integer 64" defaultValueString="0" usesScalarValueType="YES"/>
-        <attribute name="name" attributeType="String"/>
-        <attribute name="selectedGoal" attributeType="String" defaultValueString="&quot;none&quot;"/>
+        <attribute name="name" optional="YES" attributeType="String"/>
+        <attribute name="selectedGoal" optional="YES" attributeType="String" defaultValueString="&quot;none&quot;"/>
         <attribute name="termsAccepted" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
         <attribute name="termsAcceptedAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
         <relationship name="avatar" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="AvatarEntity" inverseName="user" inverseEntity="AvatarEntity"/>
