@@ -26,9 +26,17 @@ struct SavingsProgressBarView: View {
                     Text("Goal: £\(allocated, specifier: "%.2f")")
                 }
 
+                
+            if allocated > 0 && actual >= 0{
                 ProgressView(value: actual, total: allocated)
                     .accentColor(.green)
                     .scaleEffect(x: 1, y: 2, anchor: .center)
+            } else {
+                            Text("Savings goal not set or invalid.")
+                                .font(.caption)
+                                .foregroundColor(.gray)
+                        }
+                
             }
             .padding()
             .background(Color.white)

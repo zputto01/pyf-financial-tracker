@@ -159,14 +159,18 @@ class ExpenseViewModel: ObservableObject {
                } else {
                    print("No budget found for the new date.")
                    context.rollback()
+                   DispatchQueue.main.async {
+                          self.showMissingBudgetAlert = true
+                   }
+                      return
                }
 
-        
             try validate()
             try context.save()
             print("Expense updated successfully.")
         } catch {
             print("Failed to update expense: \(error.localizedDescription)")
+            context.rollback()
         }
     }
 
@@ -219,7 +223,6 @@ class ExpenseViewModel: ObservableObject {
     }
    
     //MARK: Validation Message in UI
-    //need to add in cases where 2 or all 3 validation fail could look at enums later on
     func getValidationMessage() -> String {
         if amount <= 0 {
             return "Amount must be greater than zero."

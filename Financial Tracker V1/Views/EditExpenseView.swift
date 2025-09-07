@@ -14,6 +14,10 @@ struct EditExpenseView: View {
     
     @State private var showMissingBudgetAlert = false
    // @State private var didLogMessage = false
+    
+    @State private var showValidationAlert = false
+    @State private var validationMessage = ""
+    
 
     @StateObject private var viewModel: ExpenseViewModel
 
@@ -84,6 +88,7 @@ struct EditExpenseView: View {
                                    }
                                   
                                    TextField("Description", text: $viewModel.expensedescription)
+                                       .autocorrectionDisabled(true)
                                        .padding()
                                        .background(Color.white)
                                        .cornerRadius(10)
@@ -139,8 +144,13 @@ struct EditExpenseView: View {
 
                            //MARK: Save Button
                            Button(action: {
+                               if viewModel.isValid() {
                                viewModel.updateExpense(context: viewContext)
                                dismiss()
+                               } else {
+                                   validationMessage = viewModel.getValidationMessage()
+                                   showValidationAlert = true
+                               }
                            }) {
                                Text("Save Changes")
                                    .font(.headline)
@@ -149,6 +159,16 @@ struct EditExpenseView: View {
                                    .background(Color.white)
                                    .foregroundColor(.purple)
                                    .cornerRadius(10)
+                           }
+                           .alert("Invalid Input", isPresented: $showValidationAlert) {
+                               Button("OK", role: .cancel) { }
+                           } message: {
+                               Text(validationMessage)
+                           }
+                           .alert("No Budget Found", isPresented: $showMissingBudgetAlert) { 
+                               Button("OK", role: .cancel) { }
+                           } message: {
+                               Text("You can't log an expense for this month. Expenses can only be logged for the months after you setup the pyf app.")
                            }
                    
                            .padding(.top)

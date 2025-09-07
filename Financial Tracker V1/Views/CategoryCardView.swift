@@ -38,8 +38,16 @@ struct CategoryCardView: View {
                     Text("£\(summary.remaining, specifier: "%.2f")")
                 }
 
+                
+            if summary.allocated > 0 && summary.spent >= 0 {
                 ProgressView(value: summary.spent, total: summary.allocated)
                     .tint(summary.spent > summary.allocated ? .red : .green)
+                
+            } else {
+                Text("No budget set.")
+                    .font(.caption)
+                    .foregroundColor(.gray)
+            }
 
             }
             .padding()

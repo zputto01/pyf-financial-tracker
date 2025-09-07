@@ -23,11 +23,11 @@ struct ExpenseInsights {
     }
     
     var isOverCategoryBudget: Bool {
-        amount > allocated
+        allocated > 0 && amount > allocated
     }
     
     var isNearingCategoryLimit: Bool {
-        (spentSoFar + amount) >= (allocated * 0.8)
+        allocated > 0 && (spentSoFar + amount) >= (allocated * 0.8)
     }
     
     var isInFuture: Bool {

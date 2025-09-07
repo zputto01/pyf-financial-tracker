@@ -27,7 +27,8 @@ struct DualDonutPieChartView: View {
                    .shadow(radius: 5)
                    .padding()
         //Split the donut pie chart into 2 different sections, by changing the dept of spent and unspent, together in each category this will equal the budgeted amount
-        Chart {
+        if chartData.contains(where: { $0.amount > 0 }) {
+            Chart {
             ForEach(chartData) { entry in
                 
                 
@@ -44,6 +45,13 @@ struct DualDonutPieChartView: View {
         .chartLegend(.visible)
         .frame(height: 300)
         .padding(32)
+        } else {
+            Text("No chart data available yet.")
+                .foregroundColor(.gray)
+                .padding()
+        }
+            
+            
     }
 }
 }

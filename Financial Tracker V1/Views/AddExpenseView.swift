@@ -71,6 +71,7 @@ struct AddExpenseView: View {
                                 }
                                 
                                 TextField("Description", text: $viewModel.expensedescription)
+                                    .autocorrectionDisabled(true)
                                     .padding()
                                     .background(Color.white)
                                     .cornerRadius(10)
@@ -169,9 +170,11 @@ struct AddExpenseView: View {
                 //COULD BE PROBLEMATIC
                 .onAppear {
                     viewModel.loadLatestBudget(context: viewContext)
-//                    if let budget = viewModel.budget {
-//                        viewModel.loadCategories(for: budget)
-                    //}
+                    print("Expense View Appeared")
+                        print("Budget loaded: \(viewModel.budget != nil)")
+                        print("Categories: \(viewModel.availableCategories.count)")
+                        print("elected category: \(viewModel.selectedCategory?.category ?? "nil")")
+
                     
                     
                 }

@@ -179,5 +179,10 @@ class BudgetViewModel: ObservableObject {
             
         )
     }
+    
+    var totalAllocations: Double {
+        foodAllocation + MiscAllocation + travelAllocation + funAllocation +
+        rentMortgageAllocation + billsAllocation + savingsGoalAmount
+    }
 
 }

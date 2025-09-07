@@ -134,6 +134,9 @@ struct BudgetSetupView: View {
                                         .fill(Color(red: 0.95, green: 0.90, blue: 1.0))
                                         .shadow(radius: 5)
                                         .padding(16)
+                                    
+                                if viewModel.totalAllocations > 0 {
+                                    
                                     Chart {
                                         
                                         SectorMark(
@@ -190,6 +193,13 @@ struct BudgetSetupView: View {
                                     ])
                                     .frame(height: 200)
                                     .padding(32)
+                                    
+                                } else {
+                                    Text("Pie chart will appear once you've entered income and housing.")
+                                        .foregroundColor(.black)
+                                        .padding()
+                                }
+                                    
                                 }
                             }
                         }
