@@ -7,40 +7,32 @@
 
 import SwiftUI
 
+
+//MARK: View for the welcome screen, when the user first opens the app
 struct WelcomeScreenView: View {
     
     @Environment(\.managedObjectContext) private var viewContext
     
-    //Updated states to save user input to user entity
     @State private var name: String = ""
     @State private var selectedGoal: UserGoal = .none
     @State private var hasAcceptedTerms = false
     @State private var goToAvatar = false
     @State private var showTerms = false
     
-
-    
-    
     var body: some View {
         NavigationStack {
             ZStack {
                 Color.purple
-                    .ignoresSafeArea() // Make it extend behind status bar and notch
+                    .ignoresSafeArea()
                 VStack (spacing: 20){
                     
-                    
-                    // TOP Menu
                     VStack(spacing: 4) {
                         
                         Text("Welcome to pyf")
                             .font(.largeTitle.bold())
                             .foregroundColor(.white)
-                        
                     }
                     
-                    
-                    
-                    // TOP
                     VStack(spacing: 12) {
                         Image("appIcon")
                             .resizable()
@@ -66,16 +58,14 @@ struct WelcomeScreenView: View {
                             .padding(.horizontal)
                     }
                     
-                    //MIDDLE
+                    
                     VStack(alignment: .leading, spacing: 15) {
-                        
                         
                         Group{
                         
                         Text("A bit about you!")
                             .font(.largeTitle.bold())
                             .foregroundColor(.white)
-                        
                         
                         HStack {
                             Text("What is your name?")
@@ -92,17 +82,12 @@ struct WelcomeScreenView: View {
                             Text("What is goal? (Pick one)")
                                 .foregroundColor(.white)
                         }
-                        //This GoalOptionRowView - extracted into subview which is updated with goals
+                        
                         GoalOptionRowView(selectedGoal: $selectedGoal)
                                 .frame(maxWidth: .infinity)
                                 .background(Color.white.opacity(0.6))
                                 .cornerRadius(12)
                                 
-                        
-                                        
-                        
-                            
-                            // Updated terms and conditions, with link to a page that has the T&Cs on.
                         HStack(spacing: 8) {
                             Toggle("", isOn: $hasAcceptedTerms)
                                 .labelsHidden()
@@ -131,16 +116,13 @@ struct WelcomeScreenView: View {
                         
                         
                         Button("Confirm & Continue") {
-                            // 1) Create user in Core Data
+                        
                             UserEntity.create(
                                 in: viewContext,
                                 name: name,
                                 goal: selectedGoal,
                                 acceptedTermsAt: Date()
                             )
-                            
-                            
-                            
                             goToAvatar = true
                         }
                         .fontWeight(.bold)
@@ -149,22 +131,15 @@ struct WelcomeScreenView: View {
                         .background(name.isEmpty || selectedGoal == .none || !hasAcceptedTerms ? Color.gray :Color.white)
                         .foregroundColor(name.isEmpty || selectedGoal == .none || !hasAcceptedTerms ? .white.opacity(0.7) : .purple)
                         .cornerRadius(12)
-                        
-                        //BOTTOM
-                        
-                        
                     }
                     .padding(.horizontal)
                 }
-                    }
-                .navigationDestination(isPresented: $goToAvatar) {
-            
+            }
+            .navigationDestination(isPresented: $goToAvatar) {
                     AvatarView()
                         .environment(\.managedObjectContext, viewContext)
                 }
-                
             }
-            
         }
     }
 }

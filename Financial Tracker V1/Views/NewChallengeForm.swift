@@ -27,12 +27,10 @@ struct NewChallengeForm: View {
     @State private var intGoal: Int
     @State private var selectedCategoryIndex: Int = 0
 
-    //Pulls all category budgets
     private var categories: [CategoryBudgetEntity] {
         (budget.categoryBudgets?.allObjects as? [CategoryBudgetEntity]) ?? []
     }
 
-    //Compute target for spending or savings
     private var doubleGoal: Double {
         switch type {
         case .quiz:
@@ -45,7 +43,7 @@ struct NewChallengeForm: View {
         }
     }
 
-    //Sets default state when form shows
+
     init(
         type: ChallengeType,
         budget: BudgetEntity,
@@ -77,7 +75,7 @@ struct NewChallengeForm: View {
                         
 
                     case .spending:
-                        // Picker for spending category
+                        
                         Text("What category are you going to choose to try and spend less in this month?")
                             .bold()
                         Picker("Category", selection: $selectedCategoryIndex) {
@@ -103,7 +101,7 @@ struct NewChallengeForm: View {
                 }
             }
             
-            //MARK: On creates passes fully contructed new challenge parameters to challenge list view
+            //MARK: On creation passes fully contructed new challenge parameters to challenge list view
             .navigationTitle("New \(type.displayName)")
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -128,15 +126,10 @@ struct NewChallengeForm: View {
                         dismiss()
                     }
                 }
-                
             }
-            
         }
-        
-        
     }
         
-
     //MARK: Validaton logic added
     private var formIsValid: Bool {
         switch type {
@@ -157,7 +150,6 @@ struct NewChallengeForm_Previews: PreviewProvider {
     static var previews: some View {
         let context = PersistenceController.preview.container.viewContext
 
-        // Mock budget with categories
         let budget = BudgetEntity(context: context)
         budget.month = Date()
         budget.monthlyIncome = 2000

@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-//MARK: View that create a helpful alert for the user to understand request or feature of the app
+//MARK: Modular view that creates a helpful alert for the user to understand request or feature of the app in an info button labelled 'i'
 struct InfoTipButtonViewV2: View {
     let topic: HelpTopic
 
@@ -15,7 +15,7 @@ struct InfoTipButtonViewV2: View {
 
     var body: some View {
         
-        //Create 'i' info button, tapping it creates an alert
+        
         Button {
             showAlert = true
         } label: {
@@ -33,24 +33,8 @@ struct InfoTipButtonViewV2: View {
 
 struct InfoTipButtonV2_Previews: PreviewProvider {
     static var previews: some View {
-        VStack(spacing: 20) {
-            Text("Monthly Rent")
-                .font(.headline)
-
-            HStack {
-                TextField("Enter rent", text: .constant("750"))
-                    .keyboardType(.decimalPad)
-                    .padding()
-                    .background(Color(.systemGray6))
-                    .cornerRadius(8)
-
-                InfoTipButtonViewV2(topic: .rent)
-            }
-            .padding()
-
-            Spacer()
-        }
-        .padding()
-        .previewLayout(.sizeThatFits)
+        
+        InfoTipButtonViewV2(topic: .rent)
+        
     }
 }

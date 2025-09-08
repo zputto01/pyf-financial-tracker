@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-//This GoalOptionRowView - using enums for selection of goals
+
 
 enum UserGoal: String, CaseIterable, Identifiable {
     case none = "none"
@@ -26,6 +26,7 @@ enum UserGoal: String, CaseIterable, Identifiable {
     }
 }
 
+//MARK: Modular view for the goal option on the welcome screen
 struct GoalOptionRowView: View {
     
     @Binding var selectedGoal: UserGoal

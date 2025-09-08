@@ -7,11 +7,10 @@
 
 import SwiftUI
 
-//View to create menu tab at bottom of app
+//MARK: View to create menu tab at bottom of app
 struct MainTabView: View {
     
-    @State private var selectedTab = 0  // 0 = Dashboard, 1 = Add Expense, etc.
-    
+    @State private var selectedTab = 0  
     var body: some View {
         
         
@@ -46,6 +45,3 @@ struct MainTabView: View {
     }
 }
 
-#Preview {
-    MainTabView()
-}

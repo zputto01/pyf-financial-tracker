@@ -16,18 +16,15 @@ struct TermsAndConditionsView: View {
                     Text(termsText)
                         .padding()
                         .textSelection(.enabled)
-                }
-                .navigationTitle("Terms & Conditions")
-                .toolbar {
+                    }
+                    .navigationTitle("Terms & Conditions")
+                    .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button("Done") { dismiss() }
+                        }
                     }
                 }
             }
-            
-             
-        }
-
         private var termsText: String {
             """
             Terms and Conditions go here....

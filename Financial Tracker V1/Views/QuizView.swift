@@ -7,31 +7,23 @@
 
 import SwiftUI
 
-//START
 
+//MARK: View for the quiz questions
 struct QuizView: View {
     @Environment(\.managedObjectContext) private var viewContext
     @ObservedObject var challenge: ChallengeEntity
     
-    //Tracks question being displayed
     @State private var currentQuestionIndex = 0
-    
-    //Tracks which answer is tapped
     @State private var selectedAnswerIndex: Int? = nil
-    
-    //Triggers feedback and explanation
     @State private var showExplanation = false
-    
-    //Ends quiz and shows final message
     @State private var quizCompleted = false
     
-    //Initaliser to get questions from Quiz Question Creator
+    
     init(challenge: ChallengeEntity) {
         self.challenge = challenge
         _questions = State(initialValue: QuizData.randomQuestions(count: Int(challenge.goalAmount)))
     }
     
-    //Random questions stored
     @State private var questions: [QuizQuestion]
     
     @Environment(\.presentationMode) var presentationMode
@@ -141,17 +133,10 @@ struct QuizView: View {
                     .foregroundColor(.white)
                     .cornerRadius(10)
                 }
-                
-                
             }
         }
         .padding()
-        
-        
         .navigationTitle("Quiz Challenge")
-        
-        
-        
     }
     
     //Method to show the correct and wrong answer in different colours
@@ -170,24 +155,16 @@ struct QuizView: View {
             return Color.gray.opacity(0.2)
         }
     }
-
-    
-
 }
 
-
-
-// MARK: - Preview
 struct QuizView_Previews: PreviewProvider {
     static var previews: some View {
         let context = PersistenceController.preview.container.viewContext
         
-        // Create a mock user
         let user = UserEntity(context: context)
         user.id = UUID()
         user.name = "Test User"
 
-        // Create a mock quiz challenge
         let challenge = ChallengeEntity(context: context)
         challenge.id = UUID()
         challenge.type = ChallengeType.quiz.rawValue

@@ -8,8 +8,6 @@
 import SwiftUI
 
 //MARK: Modualar view for savings progress bar chart
-//View has been seperated from dashboard to improve flow in the dashboardview and seperate the logic which can then be reused in other views if needed.
-
 struct SavingsProgressBarView: View {
     
         let allocated: Double
@@ -36,7 +34,6 @@ struct SavingsProgressBarView: View {
                                 .font(.caption)
                                 .foregroundColor(.gray)
                         }
-                
             }
             .padding()
             .background(Color.white)
@@ -45,7 +42,6 @@ struct SavingsProgressBarView: View {
         }
     }
 
-//Dummy date to show in preview
 struct SavingsProgressBarView_Previews: PreviewProvider {
     static var previews: some View {
         NavigationStack {
