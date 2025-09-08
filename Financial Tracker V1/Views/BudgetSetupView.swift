@@ -9,6 +9,8 @@ import SwiftUI
 import CoreData
 import Charts
 
+
+//MARK: View to setup the user's budget during onboarding
 struct BudgetSetupView: View {
     
     @AppStorage("hasCompletedBudgetSetup") private var hasCompletedBudgetSetup: Bool = false
@@ -17,7 +19,6 @@ struct BudgetSetupView: View {
     @Environment(\.managedObjectContext) private var viewContext
     @StateObject private var viewModel = BudgetViewModel()
     
-        //@State private var navigateToAddExpenses = false
     @State private var showValidationAlert = false
     @State private var validationMessage = ""
     
@@ -50,7 +51,7 @@ struct BudgetSetupView: View {
                                     didLogMessage = true
                                 }
                             }
-                        // TOP Menu
+                        
                         Text("Monthly Budget Setup")
                             .font(.largeTitle)
                             .bold()
@@ -66,8 +67,6 @@ struct BudgetSetupView: View {
                         Spacer()
                         
                         
-                        //MARK: Top block to added information from the user
-                        
                         VStack(alignment: .leading, spacing: 15){
                             Group{
                                 
@@ -75,7 +74,6 @@ struct BudgetSetupView: View {
                                     
                                     Text("Income")
                                         .foregroundColor(.white)
-                                    //Info tip button for monthly income
                                     InfoTipButtonViewV2(topic: .monthlyIncome)
                                 }
                                 TextField("Monthly income", value:$viewModel.monthlyIncome, format: .number)
@@ -89,7 +87,6 @@ struct BudgetSetupView: View {
                                 HStack{
                                     Text("Housing")
                                         .foregroundColor(.white)
-                                    //Info tip button for monthly rent/mortgage
                                     InfoTipButtonViewV2(topic: .rent)
                                 }
                                 TextField("Monthly Rent or mortgage", value:$viewModel.rentMortgage, format: .number)
@@ -102,7 +99,6 @@ struct BudgetSetupView: View {
                                 HStack{
                                     Text("Savings goal")
                                         .foregroundColor(.white)
-                                    //Info tip button for savings
                                     InfoTipButtonViewV2(topic: .savingsGoal)
                                 }
                                 Slider(value: $viewModel.savingsGoalPercentage, in: 10...50, step: 1)
@@ -118,18 +114,16 @@ struct BudgetSetupView: View {
                         
                         
                         //MARK: Middle shows realtime updates of the pie chart
-                        //Pie char based on values input by user and rules used in the logic for assigning % of income to different categories
+                        //Pie chart based on values input by user and rules used in the logic for assigning % of income to different categories
                         VStack {
                             Section(header:
                                         HStack {
                                 Text("Budget for \(viewModel.formattedBudgetMonth)")
                                     .font(.headline)
-                                // Spacer()
                                 InfoTipButtonViewV2(topic: .categoryAllocation)
                             }
                             ) {
                                 ZStack {
-                                    // Light purple background box
                                     RoundedRectangle(cornerRadius: 20)
                                         .fill(Color(red: 0.95, green: 0.90, blue: 1.0))
                                         .shadow(radius: 5)
@@ -205,7 +199,7 @@ struct BudgetSetupView: View {
                         }
                         .padding()
                         
-                        //MARK: Bottom section to sho real time update of amount for each category
+                        //MARK: Bottom section to show real time updates for amounts for each category
                         
                         VStack {
                             
@@ -263,7 +257,7 @@ struct BudgetSetupView: View {
                                         showValidationAlert = true
                                         return
                                     }
-                                //If validation passes executes this block
+                                
                                 if let saved = viewModel.saveBudget(context: viewContext) {
                                     print("Budget saved: \(saved)")
                                     savedBudget = saved
@@ -285,8 +279,6 @@ struct BudgetSetupView: View {
                             } message: {
                                 Text(validationMessage)
                             }
-                            
-        
                             Spacer()
                                 }
                         NavigationLink(
@@ -294,22 +286,17 @@ struct BudgetSetupView: View {
                         ) {
                             EmptyView()
                         }
-                        
-                        
-                        
-                                .padding(.horizontal)
-                            
-                            
-                        }
-                        .padding()
+                        .padding(.horizontal)
                     }
+                    .padding()
                 }
-            .background(Color.purple)
-            }.onAppear {
-                print("📱 BudgetSetupView appeared")
             }
+            .background(Color.purple)
+        }.onAppear {
+            print("📱 BudgetSetupView appeared")
         }
-    //Due to conditional destination logic, need to use seperate function and @viewBuilder, to progress to net page
+    }
+    //Due to conditional destination logic, need to use seperate function and @viewBuilder, to progress to next page
     @ViewBuilder
     private func destinationView() -> some View {
         if let budget = savedBudget {
@@ -320,7 +307,7 @@ struct BudgetSetupView: View {
         }
     }
     
-    }
+}
 
 
 

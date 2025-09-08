@@ -8,7 +8,7 @@
 import SwiftUI
 
 
-// MARK: - Custom Speech Bubble Shape
+// MARK: Custom Speech Bubble Shape
 struct SpeechBubbleShape: Shape {
     func path(in rect: CGRect) -> Path {
         var path = Path()
@@ -26,9 +26,9 @@ struct SpeechBubbleShape: Shape {
     }
 }
 
+//MARK: View to display the reusable avatar message section that appears on the top of key screens
 struct AvatarMessageView: View {
     
-    //Fetch the users avatar from onboarding and display the correct image
     @FetchRequest(
       entity: UserEntity.entity(),
       sortDescriptors: [],
@@ -47,7 +47,7 @@ struct AvatarMessageView: View {
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
 
-            // Speech bubble with tail
+            
                         Text(message)
                             .font(.subheadline)
                             .foregroundColor(.black)
@@ -66,7 +66,7 @@ struct AvatarMessageView: View {
                             .multilineTextAlignment(.leading)
                             .shadow(radius: 2)
 
-                        // Rounded avatar
+                        
                         Image(avatarImageName)
                             .resizable()
                             .aspectRatio(contentMode: .fill)
@@ -87,7 +87,7 @@ struct AvatarMessageView: View {
 struct AvatarMessageView_Previews: PreviewProvider {
     static var previews: some View {
     
-        AvatarMessageView(message: "🚫 Your rent and savings exceed half your income. Adjust them to stay financially stable.")
+        AvatarMessageView(message: "Your rent and savings exceed half your income. Adjust them to stay financially stable.")
                     .previewLayout(.sizeThatFits)
                     .padding()
     }

@@ -7,14 +7,11 @@
 
 import SwiftUI
 
+//MARK: View to add expense and savings to the app
 struct AddExpenseView: View {
-    
-    //@ObservedObject var viewModel: ExpenseViewModel
     
     @Environment(\.managedObjectContext) private var viewContext
     @StateObject private var viewModel = ExpenseViewModel()
-    
-   // var budget: BudgetEntity
     
     @State private var navigateToList = false
     @State private var showValidationAlert = false
@@ -35,6 +32,7 @@ struct AddExpenseView: View {
                         let insights = viewModel.generateAddExpenseInsights()
                         let avatarMessage = AvatarMessageManager.message(for: .addExpense(insights: insights), in: viewContext)
 
+                        //Used to log the avatar message in the comms logger
                         AvatarMessageView(message: avatarMessage)
                             .onAppear {
                                 if !didLogMessage {
@@ -47,7 +45,6 @@ struct AddExpenseView: View {
                             .bold()
                         
                         
-                        // MARK: Input fields
                         VStack(alignment: .leading, spacing: 15) {
                             Group {
                                 HStack {
@@ -63,7 +60,7 @@ struct AddExpenseView: View {
                                 
                                
                                 
-                                //Updated wth onChange and using categorySelector, auto-updates the cateory picker
+                                //Updated wth .onChange and using categorySelector, auto-updates the cateory picker
                                 HStack {
                                     Text("Description/Company")
                                         .foregroundColor(.white)
@@ -80,7 +77,6 @@ struct AddExpenseView: View {
                                                 viewModel.selectedCategory = suggested
                                             }
                                         }
-//                                
                                 
                                 HStack{
                                     Text("Category")
@@ -130,8 +126,8 @@ struct AddExpenseView: View {
                         Button(action: {
                             if viewModel.isValid() {
                                 viewModel.saveExpense(context: viewContext)
-                                viewModel.resetFields() // Clear form
-                                selectedTab = 0 // Switch to Dashboard tab
+                                viewModel.resetFields()
+                                selectedTab = 0
                                 navigateToList = true
                             } else {
                                 validationMessage = viewModel.getValidationMessage()
@@ -151,14 +147,14 @@ struct AddExpenseView: View {
                         } message: {
                             Text(validationMessage)
                         }
-                        .alert("No Budget Found", isPresented: $showMissingBudgetAlert) { //NEW
+                        .alert("No Budget Found", isPresented: $showMissingBudgetAlert) {
                             Button("OK", role: .cancel) { }
                         } message: {
                             Text("You can't log an expense for this month. Expenses can only be logged for the months after you setup the pyf app.")
                         }
                         .padding(.horizontal)
                         
-                        Spacer().frame(height: 100) // Ensures space for keyboard
+                        Spacer().frame(height: 100)
                     }
                     .padding(.top)
                 }
@@ -167,16 +163,8 @@ struct AddExpenseView: View {
                 .onTapGesture {
                     hideKeyboard()
                 }
-                //COULD BE PROBLEMATIC
                 .onAppear {
                     viewModel.loadLatestBudget(context: viewContext)
-                    print("Expense View Appeared")
-                        print("Budget loaded: \(viewModel.budget != nil)")
-                        print("Categories: \(viewModel.availableCategories.count)")
-                        print("elected category: \(viewModel.selectedCategory?.category ?? "nil")")
-
-                    
-                    
                 }
                 .onReceive(viewModel.$showMissingBudgetAlert) { show in
                     if show {
@@ -185,7 +173,6 @@ struct AddExpenseView: View {
                     }
                 }
                 .onDisappear {
-
                     viewModel.resetFields()
                 }
                 

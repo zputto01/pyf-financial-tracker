@@ -9,6 +9,7 @@ import SwiftUI
 
 import CoreData
 
+//MARK: Struct to direct the app on loading to which page it should start from
 struct AppLaunchView: View {
     
     @AppStorage("hasCompletedBudgetSetup") private var hasCompletedBudgetSetup: Bool = false

@@ -8,8 +8,7 @@
 import SwiftUI
 
 //MARK: Modualar view for category cards
-//View has been seperated from dashboard to improve flow in the dashboardview
-//and seperate the logic which can then be reused in other views if needed.
+//View has been seperated from dashboard to improve flow in the dashboardview and seperate the logic which can then be reused in other views if needed.
 
 struct CategoryCardView: View {
     let summary: CategorySummary
