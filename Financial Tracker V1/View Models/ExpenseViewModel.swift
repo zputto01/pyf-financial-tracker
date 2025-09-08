@@ -9,6 +9,7 @@ import Foundation
 
 import CoreData
 
+//MARK: ViewModel for expense related logic
 class ExpenseViewModel: ObservableObject {
     @Published var amount: Double = 0.0
     @Published var notes: String = ""

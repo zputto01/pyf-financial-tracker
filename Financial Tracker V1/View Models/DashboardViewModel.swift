@@ -25,8 +25,7 @@ struct DashboardChartData: Identifiable {
     let amount: Double
 }
 
-// MARK: - Dashboard ViewModel
-
+// MARK: - Dashboard ViewModel - containing all logic relating to the Dashboard
 class DashboardViewModel: ObservableObject {
     @Published var recentExpenses: [ExpenseEntity] = []
     @Published var categorySummaries: [CategorySummary] = []
@@ -42,8 +41,8 @@ class DashboardViewModel: ObservableObject {
 
     
     //Split previous loadDashboardData function into two functions to allow for historic budget data to be used,
-    //rather than just the current month for the dashboard. This function finds the current month and then passes
-    //the logic to split the data into the pie chart and category cards, to a helper function called loadDashboardData.
+    //rather than just the current month for the dashboard. This function finds the current month and then passes in
+    //the logic to split the data into the pie chart and category cards, from a helper function called loadDashboardData.
     func loadDashboardDataForCurrentMonth(context: NSManagedObjectContext) {
         
         let calendar = Calendar.current
@@ -68,12 +67,12 @@ class DashboardViewModel: ObservableObject {
         }
             
 
-    //This function can now be used to find historic budget data rather than the current budget,
+    //This function can now be used to find historic budget data rather than just the current budget,
     //so this function can be re-used in the expense list view.
     func loadDashboardData(for budget: BudgetEntity, context: NSManagedObjectContext) {
            
         do{
-        //Gets all category budgets for the current months budget
+        //Gets all category budgets for the specified months budget
             let categories = budget.categoryBudgets?.allObjects as? [CategoryBudgetEntity] ?? []
 
             //Gets all expenses related to that budget
@@ -81,11 +80,11 @@ class DashboardViewModel: ObservableObject {
             expensesRequest.predicate = NSPredicate(format: "categoryBudget.budget == %@", budget)
             let expenses = try context.fetch(expensesRequest)
             
-            //Get the savings category and amount saved against it
+            //Gets the savings category and amount saved against it
             let savingsCategory = categories.first { $0.category?.lowercased() == "savings" }
             let savingsAllocated = savingsCategory?.allocatedAmount ?? 0
 
-            //Get the savings that have been logged
+            //Gets the savings that have been logged
             let savingsSpent = expenses
                 .filter { $0.category?.lowercased() == "savings" }
                 .reduce(0.0) { $0 + $1.amount }
@@ -109,7 +108,7 @@ class DashboardViewModel: ObservableObject {
                     .filter { $0.category?.lowercased() == categoryName.lowercased() }
                     .reduce(0.0) { $0 + $1.amount }
 
-                //Calculates what is left from the allocated after spent - but ensure unspent is not negative and stop overspending from changing the pie chart
+                //Calculates what is left from the allocated after spent - but ensure unspent is not negative and stop overspending from falsely inflating the pie chart
                 let clampedSpent = min(spent, allocated)
                     let unspent = max(allocated - spent, 0.0)
 
@@ -137,7 +136,7 @@ class DashboardViewModel: ObservableObject {
                 return $0.category < $1.category
             }
             
-            //Push data to UI
+            
             self.chartData = sortedChart
             self.categorySummaries = summaries
             self.totalAllocated = totalAllocated
@@ -149,7 +148,7 @@ class DashboardViewModel: ObservableObject {
         }
     }
     
-    //Function to load the 5 most recent expenses using the expense entity - updated with month search, only current month expenses pulled through.
+    //Function to load the 5 most recent expenses using the expense entity - updated with month search, only current month's expenses pulled through.
     func loadRecentExpenses(context: NSManagedObjectContext) {
         
         let calendar = Calendar.current

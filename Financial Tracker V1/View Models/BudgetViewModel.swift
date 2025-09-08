@@ -12,12 +12,12 @@ import CoreData
 
 
 
-
+//MARK: ViewModel for the logic related to budget specifically setting up of the budget
 class BudgetViewModel: ObservableObject {
     @Published var monthlyIncome: Double = 0.0
     @Published var rentMortgage: Double = 0.0
     @Published var savingsGoalPercentage: Double = 10
-    @Published var month: Date = Calendar.current.date(from: Calendar.current.dateComponents([.year, .month], from: Date())) ?? Date() //Only uses month and year from current date and sets it to the 1st of the month. This is so we only have a budget per month and avoid duplicates as all budgets start on 1st.
+    @Published var month: Date = Calendar.current.date(from: Calendar.current.dateComponents([.year, .month], from: Date())) ?? Date() //Only uses month and year from current date and sets it to the 1st of the month. This is so only one budget per month and avoid duplicates as all budgets start on 1st.
     
     
     
@@ -56,7 +56,7 @@ class BudgetViewModel: ObservableObject {
     
     var formattedBudgetMonth: String {
         let formatter = DateFormatter()
-        formatter.dateFormat = "LLLL yyyy"  //eg June 2025
+        formatter.dateFormat = "LLLL yyyy"
         return formatter.string(from: month)
     }
     
@@ -100,7 +100,7 @@ class BudgetViewModel: ObservableObject {
                             category.allocatedAmount = 0.0
                         }
 
-                        category.budget = newBudget  // link to the budget
+                        category.budget = newBudget
                     }
             
             try validate()
@@ -117,7 +117,7 @@ class BudgetViewModel: ObservableObject {
     
     //MARK: Function to check if input is valid
     func isValid() -> Bool {
-        return monthlyIncome > 0 && rentMortgage >= 0 && (rentMortgage < monthlyIncome) //More validation needed
+        return monthlyIncome > 0 && rentMortgage >= 0 && (rentMortgage < monthlyIncome)
     }
     
     //MARK: Validate check to throw exception
@@ -133,8 +133,7 @@ class BudgetViewModel: ObservableObject {
         }
     }
 
-    //Switch case - validation message terminal
-    //Using enums - seperate logic better, scalable and resuable
+    //Switch case - validation message terminal - Using enums - seperate logic better, scalable and resuable
     enum ValidationError: Error, LocalizedError {
         case invalidAmount
         case rentLowerThanIncome
@@ -151,7 +150,6 @@ class BudgetViewModel: ObservableObject {
     }
    
     //MARK: Validation Message in UI
-    //need to add in cases where 2 or all 3 validation fail could look at enums later on
     func getValidationMessage() -> String {
         if monthlyIncome <= 0 {
             return "Monthly income must be more than 0"
@@ -180,6 +178,7 @@ class BudgetViewModel: ObservableObject {
         )
     }
     
+    //Variable to guard the pie chart in the budget setup page to no 0 or NaN values can be rendered 
     var totalAllocations: Double {
         foodAllocation + MiscAllocation + travelAllocation + funAllocation +
         rentMortgageAllocation + billsAllocation + savingsGoalAmount

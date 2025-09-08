@@ -45,7 +45,7 @@ extension ChallengeEntity {
     }
     
     
-    // MARK: — Computed progress - can we add this to the challenge extension?
+    // MARK: — Computed progress - used in progress bar in Challenge Row View
         var progressPercent: Double {
             switch typeEnum {
             case .quiz, .saving:
