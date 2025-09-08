@@ -9,6 +9,7 @@ import Foundation
 
 import CoreData
 
+//Class to build comnms log from avatar messages - this would be used for a comms logger view in a future sprint
 class CommsLogger {
     static func log(message: String, screen: String, context: NSManagedObjectContext) {
         let entry = CommsEntity(context: context)

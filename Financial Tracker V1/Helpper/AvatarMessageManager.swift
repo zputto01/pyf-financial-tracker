@@ -14,7 +14,6 @@ enum ScreenContext {
     case addExpense(insights: ExpenseInsights)
     case budgetSetup(insights: BudgetSetupInsights)
     case challenge(insights: ChallengeInsights)
-    // ...more contexts
 }
 
 

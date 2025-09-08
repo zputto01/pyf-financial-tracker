@@ -64,19 +64,22 @@ final class ChallengeEngineTests: XCTestCase {
             try? context.save()
 
         // Create the challenge where the spend is OVER budget
-        let challengeCreator = ChallengeCreator.createSpendingChallenge(
+        let challenge = ChallengeCreator.createSpendingChallenge(
             targetAmount: foodCategory.allocatedAmount,
             category: foodCategory.category!,
             in: context,
             for: user
         )
+        
+        challenge.startDate = Calendar.current.date(from: DateComponents(year: 2025, month: 8, day: 1))
+        challenge.endDate = Calendar.current.date(from: DateComponents(year: 2025, month: 8, day: 20))
 
         // Evaluate the challenge
-        ChallengeEngine.evaluate([challengeCreator], for: budget, in: context)
+        ChallengeEngine.evaluate([challenge], for: budget, in: context)
 
         
-        XCTAssertTrue(challengeCreator.isCompleted, "Challenge should be marked as completed")
-        XCTAssertNil(challengeCreator.reward, "Challenge should NOT receive a reward for overspending")
+        XCTAssertTrue(challenge.isCompleted, "Challenge should be marked as completed")
+        XCTAssertNil(challenge.reward, "Challenge should NOT receive a reward for overspending")
     }
    
     func testSpendingChallengeUnderBudgetShouldSucceed() {

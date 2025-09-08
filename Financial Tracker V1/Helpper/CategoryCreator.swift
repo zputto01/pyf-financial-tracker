@@ -29,7 +29,7 @@ struct CategoryCreator {
 
             do {
                 try context.save()
-                //Setting a flag to Yes, so that categories are noted to be setup
+                //Setting a flag to Yes, so that categories are not setup again
                 UserDefaults.standard.set(true, forKey: "didSetupCategories")
                 print("Default categories created")
             } catch {

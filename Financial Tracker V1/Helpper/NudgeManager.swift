@@ -38,6 +38,7 @@ struct HelpTip {
     let message: String
 }
 
+//Class to hold the text for the information buttons
 class NudgeManager {
     static func getHelpTip(for topic: HelpTopic) -> HelpTip {
             switch topic {

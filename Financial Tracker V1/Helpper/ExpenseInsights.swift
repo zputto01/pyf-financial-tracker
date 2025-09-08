@@ -8,7 +8,7 @@
 import Foundation
 
 
-//Model to allow Avatar Message Manager to populate messages for add expense view
+//Data structure to help power Avatar Messages on the add expense screen to give dynamic feedback on the expense vs budget
 struct ExpenseInsights {
     let amount: Double
     let category: String

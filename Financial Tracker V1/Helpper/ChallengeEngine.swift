@@ -19,7 +19,7 @@ enum ChallengeEngine {
         
         for ch in activeChallenges {
             
-            // unwrap challenge dates
+            
             guard let start = ch.startDate, let end = ch.endDate else { continue }
             switch ch.typeEnum {
                 

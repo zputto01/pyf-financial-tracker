@@ -8,7 +8,7 @@
 import Foundation
 import CoreData
 
-//Helper class to to check if avatars crearted, if not populate the model with avatars
+//Helper class to to check if avatars created, if not populate the model with avatars
 struct AvatarCreator {
     static func creator(in context: NSManagedObjectContext) {
         let countReq: NSFetchRequest<AvatarEntity> = AvatarEntity.fetchRequest()

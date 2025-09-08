@@ -8,7 +8,7 @@
 import Foundation
 import CoreData
 
-//A creator class that creates new challenge entities based on whether it is a quiz, spending or savings challenge
+//A creator struct that creates new challenge entities based on whether it is a quiz, spending or savings challenge
 struct ChallengeCreator {
     
 @discardableResult
@@ -31,7 +31,7 @@ struct ChallengeCreator {
     
     
     try? context.save()
-      print("🎯 Creating quiz challenge with \(questionCount) questions")
+      print("Creating quiz challenge with \(questionCount) questions")
     return challenge
   }
     

@@ -9,6 +9,7 @@ import Foundation
 
 import CoreData
 
+//Struct containing dictionary for the rule based AI for categorisation of expenses
 struct CategorySuggester {
     
     static func suggestCategory(for description: String, from categories: [CategoryBudgetEntity]) -> CategoryBudgetEntity? {
@@ -23,11 +24,11 @@ struct CategorySuggester {
                        "fare", "flight", "airport", "taxi", "nationalrail", "heathrow", "gatwick", "avanti", "eurostar", "oyster"],
             "Fun": ["netflix", "spotify", "cinema", "theatre", "movie", "concert", "game",
                     "games", "pub", "bar", "club", "event", "amc", "odeon", "ticketmaster", "nintendo", "playstation", "steam"],
-            "Housing": ["rent", "mortgage", "lease", "landlord", "deposit", "room", "housing", "zoopla", "rightmove", "letting"],
+            "Housing": ["rent", "mortgage", "lease", "landlord", "deposit", "room", "housing", "zoopla", "rightmove", "letting", "Housing"],
             "Savings": [
                     "savings", "save", "investment", "isa", "vault", "nest", "goal", "transfer", "chip", "monzo", "revolut", "plum", "moneybox"],
             "Bills": ["electricity", "water", "gas", "mobile", "phone", "tv", "internet", "broadband",
-                      "council", "subscription", "o2", "vodafone", "ee", "sky", "bt", "thameswater", "octopus", "britishgas", "virgin"],
+                      "council", "subscription", "o2", "vodafone", "ee", "sky", "bt", "thameswater", "octopus", "britishgas", "virgin", "Bill", "Bills"],
             "Miscellaneous": [
                     "gift", "donation", "misc", "random", "unknown", "other", "amazon", "ebay", "shop", "purchase"]
         ]

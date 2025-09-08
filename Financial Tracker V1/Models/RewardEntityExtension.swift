@@ -19,8 +19,8 @@ extension RewardEntity {
         reward.imageName = "star.fill"
         reward.unlockDate = Date()
         reward.unlocked = true
-        reward.challenge = challenge //Links the reward to challenge
-        reward.user = challenge.user //Links the reward to user
+        reward.challenge = challenge 
+        reward.user = challenge.user
 
         challenge.reward = reward
         challenge.rewardUnlock = true
@@ -28,12 +28,12 @@ extension RewardEntity {
                 if context.hasChanges {
                     do {
                         try context.save()
-                        print("✅ Reward created and saved for challenge: \(challenge.challengeDescription ?? "Unknown")")
+                        print("Reward created and saved for challenge: \(challenge.challengeDescription ?? "Unknown")")
                     } catch {
-                        print("❌ Failed to save reward: \(error.localizedDescription)")
+                        print("Failed to save reward: \(error.localizedDescription)")
                     }
                 } else {
-                    print("⚠️ No changes to save in context.")
+                    print("No changes to save in context.")
                 }
             }
         }

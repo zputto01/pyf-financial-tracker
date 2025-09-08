@@ -139,7 +139,7 @@ struct QuizData {
             correctAnswerIndex: 2,
             explanation: "Tracking helps you see where your money goes and adjust your budget accordingly."
         )
-        // Add more as needed
+    
     ]
     
     //Function to select random questions from above
