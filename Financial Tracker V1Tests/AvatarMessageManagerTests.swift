@@ -107,7 +107,7 @@ final class AvatarMessageManagerTests: XCTestCase {
        }
     
     func testAddExpenseFutureDateMessage() {
-            let future = Date().addingTimeInterval(60 * 60) // Change the expense date from the template to an hour in the future
+            let future = Date().addingTimeInterval(60 * 60) 
             let insights = makeInsights(expenseDate: future)
 
             let msg = AvatarMessageManager.message(for: .addExpense(insights: insights), in: context)

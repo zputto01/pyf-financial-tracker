@@ -23,7 +23,7 @@ final class ExpenseViewModelTests: XCTestCase {
         super.tearDown()
     }
     
-    // Valid expense passes validation
+    
     func testValidExpensePassesValidation() {
         viewModel.amount = 20.0
         viewModel.expensedescription = "Groceries"
@@ -31,7 +31,7 @@ final class ExpenseViewModelTests: XCTestCase {
         XCTAssertNoThrow(try viewModel.validate())
     }
     
-    // Negative amount should fail
+    
     func testNegativeAmountFailsValidation() {
         viewModel.amount = -5.0
         viewModel.expensedescription = "Test"
@@ -39,7 +39,7 @@ final class ExpenseViewModelTests: XCTestCase {
         XCTAssertThrowsError(try viewModel.validate())
     }
     
-    // Missing description should fail
+    
     func testMissingDescriptionFailsValidation() {
         viewModel.amount = 15.0
         viewModel.expensedescription = ""
@@ -47,7 +47,7 @@ final class ExpenseViewModelTests: XCTestCase {
         XCTAssertThrowsError(try viewModel.validate())
     }
     
-    // Expense in the future should fail
+    
     func testFutureExpenseFailsValidation() {
         viewModel.amount = 30.0
         viewModel.expensedescription = "Future Purchase"
@@ -57,7 +57,7 @@ final class ExpenseViewModelTests: XCTestCase {
         
     }
     
-    // Reset fields clears values
+    
     func testResetFieldsClearsValues() {
         viewModel.amount = 100.0
         viewModel.notes = "Some notes"

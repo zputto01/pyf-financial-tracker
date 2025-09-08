@@ -51,12 +51,12 @@ class NudgeManager {
             case .monthlyIncome:
                 return HelpTip(
                     title: "Monthly Income",
-                                    message: "Your monthly income helps us determine what budget you have to work with over the month, don't forget to put in all you income sources! (Pssst...make sure it includes your side hustle! And after all your taxes!) 🐵"
+                                    message: "Your monthly income helps us determine what budget you have to work with over the month, don't forget to put in all your income sources! (Pssst...make sure it includes your side hustle! And after all your taxes!) 🐵"
                                 )
             case .savingsGoal:
                 return HelpTip(
                     title: "Pay Yourself First",
-                                    message: "Its time to become an investor and invest in your! 🫵 This is a budgeting strategy that involves allocating a portion of your income towards saving and investing before covering other essential expenses. It's a powerful way to build wealth and achieve your financial goals! We have set it at 10% of your income to start off gently, but you can always increase it if your feeling generous and want to become a millionaire! 💸"
+                                    message: "Its time to become an investor and invest in you! 🫵 This is a budgeting strategy that involves allocating a portion of your income towards saving and investing before covering other essential expenses. It's a powerful way to build wealth and achieve your financial goals! We have set it at 10% of your income to start you off gently, but you can always increase it if you're feeling generous and want to become a millionaire! 💸"
                                 )
             case .categoryAllocation:
                 return HelpTip(
@@ -71,7 +71,7 @@ class NudgeManager {
             case .expenseDescription:
                 return HelpTip(
                     title: "Description",
-                                    message: "Go on...tell us what you spend your money on, the company or the product desciption is fine, either will help us better understand your spending. And even better we are going to automatically categorise this expense for you! Magic right!? 😎"
+                                    message: "Go on...tell us what you spent your money on, the company or the product desciption is fine, either will help us better understand your spending. And even better we are going to automatically categorise this expense for you! Magic right!? 😎"
                                 )
             case .expenseCategory:
                 return HelpTip(

@@ -29,7 +29,6 @@ final class ChallengeEngineTests: XCTestCase {
         user = UserEntity(context: context)
         user.name = "Zack"
 
-        // Create a budget and category
         budget = BudgetEntity(context: context)
         budget.monthlyIncome = 2000
         budget.savingsGoalPercentage = 10
@@ -45,16 +44,16 @@ final class ChallengeEngineTests: XCTestCase {
 
     
     func testSpendingChallengeOverBudgetShouldFail() {
-        // Create category
+        
         let foodCategory = CategoryBudgetEntity(context: context)
         foodCategory.category = "Food"
         foodCategory.allocatedAmount = 100
         foodCategory.budget = budget
 
-        // Add category to budget
+        
         budget.categoryBudgets = [foodCategory]
 
-        // Create expense OVER the challenge goal
+        
         let expense = ExpenseEntity(context: context)
         expense.amount = 150
         expense.category = "Food"
@@ -63,7 +62,7 @@ final class ChallengeEngineTests: XCTestCase {
 
             try? context.save()
 
-        // Create the challenge where the spend is OVER budget
+        
         let challenge = ChallengeCreator.createSpendingChallenge(
             targetAmount: foodCategory.allocatedAmount,
             category: foodCategory.category!,
@@ -74,7 +73,7 @@ final class ChallengeEngineTests: XCTestCase {
         challenge.startDate = Calendar.current.date(from: DateComponents(year: 2025, month: 8, day: 1))
         challenge.endDate = Calendar.current.date(from: DateComponents(year: 2025, month: 8, day: 20))
 
-        // Evaluate the challenge
+    
         ChallengeEngine.evaluate([challenge], for: budget, in: context)
 
         
@@ -92,7 +91,7 @@ final class ChallengeEngineTests: XCTestCase {
        
         budget.categoryBudgets = [foodCategory]
 
-        // Create expense UNDER the challenge goal
+        
         let expense = ExpenseEntity(context: context)
         expense.amount = 80
         expense.category = "Food"
@@ -101,7 +100,7 @@ final class ChallengeEngineTests: XCTestCase {
 
         try? context.save()
 
-        // Create challenge that ends in the past so its eligible for reward
+        
         let challenge = ChallengeCreator.createSpendingChallenge(
             targetAmount: foodCategory.allocatedAmount,
             category: foodCategory.category!,
@@ -131,7 +130,7 @@ final class ChallengeEngineTests: XCTestCase {
         
         budget.categoryBudgets = [foodCategory]
 
-        // Create expense that matches the challenge goal exactly
+        
         let expense = ExpenseEntity(context: context)
         expense.amount = 100
         expense.category = "Food"
@@ -140,7 +139,7 @@ final class ChallengeEngineTests: XCTestCase {
 
         try? context.save()
 
-        // Create challenge that ends in the past so its eligible for reward
+        
         let challenge = ChallengeCreator.createSpendingChallenge(
             targetAmount: foodCategory.allocatedAmount,
             category: foodCategory.category!,
@@ -170,7 +169,7 @@ final class ChallengeEngineTests: XCTestCase {
         
         budget.categoryBudgets = [savingsCategory]
 
-        // Create expense UNDER the savings goal
+        
         let expense = ExpenseEntity(context: context)
         expense.amount = 100
         expense.category = "Savings"
@@ -179,7 +178,7 @@ final class ChallengeEngineTests: XCTestCase {
 
         try? context.save()
 
-        // Create savings challenge that ends in the past
+        
         let challenge = ChallengeCreator.createSavingChallenge(
             targetAmount: savingsCategory.allocatedAmount,
             in: context,
@@ -207,7 +206,7 @@ final class ChallengeEngineTests: XCTestCase {
        
         budget.categoryBudgets = [savingsCategory]
 
-        // Create a savings expense equal to the goal
+    
         let expense = ExpenseEntity(context: context)
         expense.amount = 300
         expense.category = "Savings"
@@ -244,7 +243,7 @@ final class ChallengeEngineTests: XCTestCase {
 
         budget.categoryBudgets = [savingsCategory]
 
-        // Create savings expense BEFORE end date that exceeds the target
+        
         let expense = ExpenseEntity(context: context)
         expense.amount = 350
         expense.category = "Savings"
@@ -266,7 +265,7 @@ final class ChallengeEngineTests: XCTestCase {
         let evaluationDate = Calendar.current.date(from: DateComponents(year: 2025, month: 8, day: 15))!
         ChallengeEngine.evaluate([challenge], for: budget, in: context, now: evaluationDate)
 
-        // Assertions
+        
         XCTAssertTrue(challenge.isCompleted, "Challenge should be marked as completed early")
         XCTAssertNotNil(challenge.reward, "Challenge should receive a reward for reaching goal early")
     }

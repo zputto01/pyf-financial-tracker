@@ -8,7 +8,7 @@
 import XCTest
 @testable import Financial_Tracker_V1
 
-//Test class to validate the budget model along with the methods in the view model for the correct calculation of the budget elements and to further test validation
+
 final class BudgetViewModelTests: XCTestCase {
     
     var viewModel: BudgetViewModel!
