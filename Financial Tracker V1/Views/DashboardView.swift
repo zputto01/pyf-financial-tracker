@@ -8,6 +8,8 @@
 import SwiftUI
 import Charts
 
+
+//MARK: View that contains all items on the dashboard
 struct DashboardView: View {
     
     @Environment(\.managedObjectContext) private var viewContext
@@ -15,7 +17,6 @@ struct DashboardView: View {
     
     @State private var didLogMessage = false
     
-    //Used to ensure recent expenses are up to date even after an expense is edited.
     @State private var refreshID = UUID()
     
     @Binding var selectedTab: Int
@@ -25,12 +26,10 @@ struct DashboardView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                    
-                    //Pulls in reusable avatar message view and uses the avatar Message Manager to return message dependant on screen context and screen information and context.
                     if let insights = viewModel.insights {
                         let avatarMessage = AvatarMessageManager.message(for: .dashboard(insights: insights), in: viewContext)
                         AvatarMessageView(message: avatarMessage)
                         
-                        // Save to comms log
                             .onAppear {
                                         if !didLogMessage {
                                             CommsLogger.log(message: avatarMessage, screen: "dashboard", context: viewContext)
@@ -43,15 +42,13 @@ struct DashboardView: View {
                         .font(.largeTitle)
                         .bold()
                     
-                    
-                    //displays the month from the budget that is on the dashboard
                     Text("Month: \(formattedMonth(viewModel.currentBudget?.month))")
                         .font(.title3)
                     
                     Divider()
                     
                     Button(action: {
-                        selectedTab = 1  // Navigate to 'Logging' tab
+                        selectedTab = 1
                     }) {
                         Text("Log Expense or Savings")
                             .fontWeight(.bold)
@@ -84,7 +81,6 @@ struct DashboardView: View {
                     }
                     
                     //MARK: Savings Progress Bard
-                    //Implement a bar chart with savings progress
                     
                     SavingsProgressBarView(
                         allocated: viewModel.savingsAllocated,
@@ -92,7 +88,7 @@ struct DashboardView: View {
                     )
                     
                     //MARK: Spending Donut Chart
-                    //Implement dual donut chart with spending and budget for comparison injecting from Dual Donut Pie chart view - for added modularisation.
+        
                     Text("📉 Spending Chart")
                         .font(.headline)
                         .padding(.top)
@@ -103,7 +99,7 @@ struct DashboardView: View {
                     
                     
                     //MARK: Most recent expenses - (Max 5)
-                    //Pull through the most recent expenses - max 5
+                    //Pull through the most recent expenses for current month - max 5
                     Text("📅 Recent Expenses List")
                         .font(.headline)
                         .padding(.top)
@@ -143,17 +139,13 @@ struct DashboardView: View {
                 viewModel.loadDashboardDataForCurrentMonth(context: viewContext)
                 viewModel.loadRecentExpenses(context: viewContext)
                 viewModel.insights = viewModel.generateInsights()
-                //Update to refresh most recent expesnes
                 refreshID = UUID()
-                print("🔄 Dashboard appeared — refreshing expenses")
+    
             }
-            
-            
-            
             
         }
     }
-           //Format the date so it is just Month and Year
+        
             private func formattedMonth(_ date: Date?) -> String {
                 guard let date = date else { return "Unknown" }
                 let formatter = DateFormatter()
@@ -161,13 +153,9 @@ struct DashboardView: View {
                 return formatter.string(from: date)
             }
         
-        
-        
-
-
     }
 
-//Dummy data for the preview 
+
 struct DashboardView_Previews: PreviewProvider {
     static var previews: some View {
         let context = PersistenceController.preview.container.viewContext

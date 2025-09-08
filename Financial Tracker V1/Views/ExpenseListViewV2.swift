@@ -8,28 +8,19 @@
 import SwiftUI
 import CoreData
 
-//START
 
+//MARK: View to show spend from each budget, current and historic
 struct ExpenseListViewV2: View {
     @Environment(\.managedObjectContext) private var viewContext
     
-    //ViewModel to pull data for the pie chart and category cards
+    
     @StateObject private var viewModel = DashboardViewModel()
-
     
-    //List of all budgets from core data
+    
     @State private var allBudgets: [BudgetEntity] = []
-    
-    //Take the selected budget for filtering of data
     @State private var selectedBudget: BudgetEntity?
-
-    //Selected category for filtering including an All option
     @State private var selectedCategory: String = "All"
-    
-    //Tracking for when an expense will be edited
     @State private var selectedExpense: ExpenseEntity?
-    
-    //Boolean to track if expese has been edited for list refresh
     @State private var shouldRefresh: Bool = false
 
     @State private var didLogMessage = false
@@ -41,7 +32,7 @@ struct ExpenseListViewV2: View {
                     .ignoresSafeArea()
             VStack(spacing: 10) {
                 
-                //Using avatar messages from dashboard as these produce the most relevant insights.
+                
                 let insights = viewModel.generateInsights()
                 let avatarMessage = AvatarMessageManager.message(for: .dashboard(insights: insights), in: viewContext)
 
@@ -74,7 +65,6 @@ struct ExpenseListViewV2: View {
             
                 
                 //MARK: View added for category card results from selected budget
-                //Removed the savings category card
                 if !viewModel.categorySummaries.isEmpty {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 16) {
@@ -86,7 +76,7 @@ struct ExpenseListViewV2: View {
                     }
                 }
                 
-                //Savings bar added
+    
                 if viewModel.savingsAllocated > 0 {
                     VStack(alignment: .leading, spacing: 8) {
 
@@ -114,7 +104,6 @@ struct ExpenseListViewV2: View {
                 }
                 
                 // MARK: Expenses List
-                //Text("Swipe left to edit or delete an expense")
                 if let filteredExpenses = filteredExpenses(from: selectedBudget, for: selectedCategory), !filteredExpenses.isEmpty {
                     List {
                         ForEach(filteredExpenses, id: \.objectID) { expense in
@@ -144,7 +133,7 @@ struct ExpenseListViewV2: View {
                                         }
                                     }
                                 }
-                                //.padding(.vertical, 6)
+                            
                             
                             //MARK: Swipe actions for editing and deleting expenses
                             .swipeActions(edge: .trailing, allowsFullSwipe: false) {
@@ -173,15 +162,13 @@ struct ExpenseListViewV2: View {
                         .id(shouldRefresh)
                 } else {
                     HStack {
-                                    Spacer()
-                                    Text("No expenses found for this category.")
-                                        .foregroundColor(.gray)
-                                    Spacer()
-                                }
-                                .listRowBackground(Color.clear)
+                        Spacer()
+                        Text("No expenses found for this category.")
+                            .foregroundColor(.gray)
+                        Spacer()
+                            }
+                            .listRowBackground(Color.clear)
                 }
-                
-                //Spacer()
             }
         }
             .onAppear {
@@ -191,7 +178,6 @@ struct ExpenseListViewV2: View {
                     }
                 shouldRefresh.toggle()
             }
-            //.navigationTitle("My Spending")
             
             //MARK: Sheet loads for editing expense - moves onto edit expense view
             .sheet(item: $selectedExpense) { expense in
@@ -279,13 +265,12 @@ struct ExpenseListViewV2_Previews: PreviewProvider {
     static var previews: some View {
         let context = PersistenceController.preview.container.viewContext
         
-        // Sample Budget for current month
+        
         let budget = BudgetEntity(context: context)
         budget.month = Date()
         budget.monthlyIncome = 3000
         budget.rentMortgage = 1200
         
-        // Sample Categories
         let food = CategoryBudgetEntity(context: context)
         food.category = "Food"
         food.allocatedAmount = 300
@@ -296,7 +281,7 @@ struct ExpenseListViewV2_Previews: PreviewProvider {
         misc.allocatedAmount = 200
         misc.budget = budget
         
-        // Sample Expenses
+        
         let e1 = ExpenseEntity(context: context)
         e1.amount = 12.99
         e1.expensedescription = "Coffee Shop"

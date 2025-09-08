@@ -7,14 +7,14 @@
 
 import SwiftUI
 
+//MARK: View to edit an expense
 struct EditExpenseView: View {
     
     @Environment(\.managedObjectContext) private var viewContext
     @Environment(\.dismiss) private var dismiss
     
     @State private var showMissingBudgetAlert = false
-   // @State private var didLogMessage = false
-    
+       
     @State private var showValidationAlert = false
     @State private var validationMessage = ""
     
@@ -27,7 +27,6 @@ struct EditExpenseView: View {
         
         let viewModel = ExpenseViewModel()
         
-        //Pre-populate the view with the expenses being edited
         viewModel.editingExpense = expense
         viewModel.amount = expense.amount
         viewModel.expensedescription = expense.expensedescription ?? ""
@@ -35,19 +34,16 @@ struct EditExpenseView: View {
         viewModel.notes = expense.notes ?? ""
         viewModel.selectedCategory = expense.categoryBudget
         
-        //Ensure all categories are pulled through so this can be edited
+
         if let set = budget?.categoryBudgets as? Set<CategoryBudgetEntity> {
             viewModel.availableCategories = Array(set).sorted(by: { ($0.category ?? "") < ($1.category ?? "") })
         } else {
             viewModel.availableCategories = []
         }
         
-        //Assigns view model to view state object
+    
         _viewModel = StateObject(wrappedValue: viewModel)
     }
-    
-    
-
     
 
        var body: some View {
@@ -66,7 +62,7 @@ struct EditExpenseView: View {
                    
                         Spacer()
 
-                          //MARK: Form fileds replicating the code from Add Expense View
+                         
                            VStack(alignment: .leading, spacing: 15) {
                                Group {
                                    HStack{
@@ -80,7 +76,7 @@ struct EditExpenseView: View {
                                        .padding()
                                        .background(Color.white)
                                        .cornerRadius(10)
-                                //Updated wth onChange and using categorySelector, auto-updates the cateory picker
+                                
                                    HStack{
                                        Text("Description/Company")
                                            .foregroundColor(.white)
@@ -142,7 +138,7 @@ struct EditExpenseView: View {
                            }
                            .padding(.horizontal)
 
-                           //MARK: Save Button
+                           
                            Button(action: {
                                if viewModel.isValid() {
                                viewModel.updateExpense(context: viewContext)
@@ -187,19 +183,19 @@ struct EditExpenseView_Previews: PreviewProvider {
     static var previews: some View {
         let context = PersistenceController.preview.container.viewContext
 
-        // Dummy budget
+        
         let budget = BudgetEntity(context: context)
         budget.month = Date()
         budget.monthlyIncome = 3000
         budget.rentMortgage = 1000
 
-        // Dummy category
+        
         let category = CategoryBudgetEntity(context: context)
         category.category = "Food"
         category.allocatedAmount = 300
         category.budget = budget
 
-        // Dummy expense
+        
         let expense = ExpenseEntity(context: context)
         expense.expenseID = UUID()
         expense.amount = 10.99

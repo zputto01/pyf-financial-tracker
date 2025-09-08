@@ -17,7 +17,7 @@ struct ChallengeTypeCardView: View {
     
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-                    // Title and icon
+                    
                     HStack(spacing: 8) {
                         Image(systemName: iconName)
                             .font(.title2)
@@ -28,12 +28,12 @@ struct ChallengeTypeCardView: View {
                         Spacer()
                     }
 
-                    // Default value description
+                    
                     Text(defaultValueText)
                         .font(.subheadline)
                         .foregroundColor(.secondary)
 
-                    // Selection indicator with blud tick in a circle
+                    
                     if isSelected {
                         HStack {
                             Spacer()
@@ -58,7 +58,7 @@ struct ChallengeTypeCardView: View {
                 case .spending: return "cart"
                 case .saving:   return "banknote"
                 }
-    }
+        }
 }
 
 struct ChallengeTypeCardView_Previews: PreviewProvider {

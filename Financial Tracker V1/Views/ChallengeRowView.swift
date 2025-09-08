@@ -18,7 +18,7 @@ struct ChallengeRowView: View {
     @ObservedObject var challenge: ChallengeEntity
     var onContinueQuiz: (() -> Void)? = nil
 
-    // Fetch expenses matching this challenge category
+    
     @FetchRequest private var expenses: FetchedResults<ExpenseEntity>
 
     
@@ -44,7 +44,7 @@ struct ChallengeRowView: View {
                         targetCategory, start as NSDate, end as NSDate
                     )
                 )
-            //Dont need expenses for quiz, not pull anything
+            //Dont need expenses for quiz, not pulling anything
             case .quiz:
                 _expenses = FetchRequest(entity: ExpenseEntity.entity(), sortDescriptors: [])
             }
@@ -55,7 +55,7 @@ struct ChallengeRowView: View {
 
     var body: some View {
         
-        //MARK: Setup the visual for the challenge cards
+        //Visual for the challenge cards
         HStack(spacing: 16) {
             Image(systemName: iconName)
                 .font(.title2)
@@ -142,7 +142,7 @@ struct ChallengeRowView: View {
         }
     }
 }
-// MARK: - Preview
+
 struct ChallengeRowView_Previews: PreviewProvider {
     static var previews: some View {
         let context = PersistenceController.preview.container.viewContext

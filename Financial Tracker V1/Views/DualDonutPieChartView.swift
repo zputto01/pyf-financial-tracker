@@ -16,17 +16,14 @@ struct DualDonutPieChartView: View {
     var budget: BudgetEntity?
     var chartData: [DashboardChartData]
     
-    
-    
-    
     var body: some View {
         ZStack {
-               // Light purple background box
+               
                RoundedRectangle(cornerRadius: 20)
                    .fill(Color(red: 0.95, green: 0.90, blue: 1.0))
                    .shadow(radius: 5)
                    .padding()
-        //Split the donut pie chart into 2 different sections, by changing the dept of spent and unspent, together in each category this will equal the budgeted amount
+        //Split the donut pie chart into 2 different sections, by changing the depth of spent and unspent, together in each category this will equal the budgeted amount
         if chartData.contains(where: { $0.amount > 0 }) {
             Chart {
             ForEach(chartData) { entry in
@@ -49,22 +46,20 @@ struct DualDonutPieChartView: View {
             Text("No chart data available yet.")
                 .foregroundColor(.gray)
                 .padding()
+            }
+            
         }
-            
-            
     }
 }
-}
-//Dummy data to display in preview
+
 struct DualDonutChartView_Previews: PreviewProvider {
     static var previews: some View {
         let context = PersistenceController.preview.container.viewContext
         
-        // Create dummy budget
+        
         let budget = BudgetEntity(context: context)
         budget.month = Date()
         
-        // Create dummy categories
         let food = CategoryBudgetEntity(context: context)
         food.category = "Food"
         food.allocatedAmount = 300
@@ -84,7 +79,7 @@ struct DualDonutChartView_Previews: PreviewProvider {
         budget.addToCategoryBudgets(transport)
         budget.addToCategoryBudgets(fun)
         
-        // Create dummy expenses
+        
         let expense1 = ExpenseEntity(context: context)
         expense1.category = "Food"
         expense1.amount = 250

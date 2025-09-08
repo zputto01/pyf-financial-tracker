@@ -8,15 +8,16 @@
 import SwiftUI
 import CoreData
 
-//Main challenge view where challenges are displayed that can be selected and edited and where active challenges are listed. Will look to have rewards listed on this page
+//MARK: Main challenge view where challenges are displayed
+//Challenges can be selected and edited, active challenges listed, rewards earned listed
+
 struct ChallengeListView: View {
     @Environment(\.managedObjectContext) private var viewContext
     
-    //Used to hold message from Avatar
     @State private var challengeMessage: String = ""
     @State private var didLogMessage = false
 
-    // Fetch the current user - just one per app
+    // Fetch the current user
     @FetchRequest(
         entity: UserEntity.entity(),
         sortDescriptors: [],
@@ -39,7 +40,7 @@ struct ChallengeListView: View {
     )
     private var allChallenges: FetchedResults<ChallengeEntity>
 
-    // Fetch the users active and incomplete challenges
+    // Fetch the users activity and incomplete challenges
     private var activeChallenges: [ChallengeEntity] {
         allChallenges.filter { $0.user == user && !$0.isCompleted }
     }
@@ -58,7 +59,7 @@ struct ChallengeListView: View {
     @State private var selectedType: ChallengeType? = nil
     @State private var showCreateSheet = false
     
-    // State for selectiong a new quiz question
+    // State for selecting a new quiz question
     @State private var selectedQuizChallenge: ChallengeEntity? = nil
     @State private var showQuiz = false
 
@@ -66,15 +67,11 @@ struct ChallengeListView: View {
         NavigationStack {
             
             ZStack {
-                   
                     Color.purple
                         .ignoresSafeArea()
                 
-               
-            
                 VStack(spacing: 16) {
                     
-                    //Updated to pull in reusable avatar message view and uses the avatar Message Manager to return message dependant on screen context and screen information and context.
                     let insights = generateChallengeInsights()
                     let avatarMessage = AvatarMessageManager.message(for: .challenge(insights: insights), in: viewContext)
 
@@ -94,9 +91,7 @@ struct ChallengeListView: View {
                     }
                     .padding(.horizontal)
                         
-                    
-                    
-                    // Horizontal card picker for challenge types, uses challege type card view and new challenge form views
+                    //MARK: Horizontal card picker for challenge types, uses challege type card view and new challenge form views
                     if let budget = budget {
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 16) {
@@ -116,9 +111,10 @@ struct ChallengeListView: View {
                         .frame(height: 140)
                     }
                     ZStack {
-                                    Color.purple.opacity(0.1)
-                                        .ignoresSafeArea()
-                    // Active challenges listed - allows for continue button for quiz to move onto the quiz
+                        Color.purple.opacity(0.1)
+                            .ignoresSafeArea()
+                    //MARK: Active challenges listed
+                    //allows for continue button for quiz to move onto the quiz
                     List {
                         Section(header: Text("Active Challenges").font(.headline)
                             .fontWeight(.bold)
@@ -140,7 +136,7 @@ struct ChallengeListView: View {
                 .listStyle(.insetGrouped)
                 
                 
-                //Add in unlocked rewards list, showing oall rewards that have been unlocked over all time.
+                //MARK: Unlocked rewards list
                 Section(header: Text("Unlocked Rewards").font(.headline)) {
                     if unlockedRewards.isEmpty {
                         Text("No rewards yet – complete a challenge!").foregroundColor(.secondary)
@@ -173,9 +169,8 @@ struct ChallengeListView: View {
                 }
             }
         }
-            
-            
-            //The sheet that is shown when a user selects a new challenge type using the new challenge form view
+            //MARK: Sheet to customise challenges
+            //The sheet that is shown when a user selects a new challenge type card and uses the new challenge form view
             .sheet(isPresented: $showCreateSheet) {
                 if let type = selectedType, let budget = budget {
                     NewChallengeForm(
@@ -188,7 +183,6 @@ struct ChallengeListView: View {
                                     questionCount: params.intGoal,
                                     in: viewContext,
                                     for: user
-                                    
                                 )
                             case .spending:
                                 ChallengeCreator.createSpendingChallenge(
@@ -205,15 +199,12 @@ struct ChallengeListView: View {
                                 )
                             }
                             showCreateSheet = false
-                            
-                            
                         }
                     )
                     .environment(\.managedObjectContext, viewContext)
                 }
             }
             
-        
         // Recalcuate challenge amounts when sheet loads
         .onAppear {
             recalcAllChallenges()
@@ -226,9 +217,8 @@ struct ChallengeListView: View {
                 recalcAllChallenges()
             }
         }
-            
-        }
     }
+}
     //MARK: Generates default text for each challenge type card
     private func defaultText(for type: ChallengeType) -> String {
         guard let budget = budget else { return "" }
@@ -272,17 +262,17 @@ struct ChallengeListView: View {
     }
 }
 
-// MARK: - Preview
+
 struct ChallengeListView_DebugPreviews: PreviewProvider {
     static var previews: some View {
         let context = PersistenceController.preview.container.viewContext
 
-        // Create mock user
+        
         let user = UserEntity(context: context)
         user.id = UUID()
         user.name = "Test User"
 
-        // Create mock budget
+        
         let budget = BudgetEntity(context: context)
         budget.budgetID = UUID()
         budget.month = Date()
@@ -290,7 +280,7 @@ struct ChallengeListView_DebugPreviews: PreviewProvider {
         budget.savingsGoalPercentage = 10
         
 
-        // Create a mock challenge
+        
         let challenge = ChallengeEntity(context: context)
         challenge.id = UUID()
         challenge.type = ChallengeType.spending.rawValue
@@ -303,7 +293,7 @@ struct ChallengeListView_DebugPreviews: PreviewProvider {
         challenge.user = user
         challenge.targetCategory = "Food"
         
-        // Create mock reward
+        
                 let reward = RewardEntity(context: context)
                 reward.id = UUID()
                 reward.name = "Spending Star"
